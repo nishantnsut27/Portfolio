@@ -39,7 +39,7 @@ const LeetCodeAnalytics = ({ data }) => {
     return data.userContestRankingHistory.map(entry => {
       const d = new Date(entry.contest.startTime * 1000);
       return {
-        date: `${d.getDate()} ${d.toLocaleString('default', { month: 'short' })} '${String(d.getFullYear()).slice(-2)}`,
+        date: `${d.toLocaleString('default', { month: 'short' })} '${String(d.getFullYear()).slice(-2)}`,
         fullDate: `${d.toLocaleString('default', { month: 'long', day: 'numeric', year: 'numeric' })}`,
         rating: Math.round(entry.rating)
       };
