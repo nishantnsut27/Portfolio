@@ -275,4 +275,5 @@ const KaggleAnalytics = () => {
   );
 };
 
+export { PAST_COMPS as kaggleCompetitions, BADGES as kaggleBadges, ACTIVE_COMPS as kaggleActiveCompetitions };
 export default KaggleAnalytics;

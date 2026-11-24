@@ -9,15 +9,15 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['"Neue Montreal"', 'Inter', 'system-ui', 'sans-serif']
+        sans: ['"Manrope"', 'Arial', 'sans-serif']
       },
       colors: {
-        background: '#000000',
-        foreground: '#f4f4f5',
-        accent: '#38bdf8',
-        surface: '#0b0b0d',
-        surfaceMuted: '#111115',
-        border: '#1f1f25'
+        background: '#f2f1eb',
+        foreground: '#1d2828',
+        accent: '#ae3827',
+        surface: '#e8e9e0',
+        surfaceMuted: '#dfe2d6',
+        border: '#d2d5ca'
       },
       dropShadow: {
         glow: '0 0 1.5rem rgba(56, 189, 248, 0.45)'

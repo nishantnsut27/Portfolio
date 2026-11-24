@@ -1,53 +1,28 @@
-import { motion } from 'framer-motion';
-import { heroContent } from '@/data/content';
-import { TypingEffect } from '@/components/TypingEffect';
-
+import { motion, useReducedMotion } from 'framer-motion';
+import { ArrowDown, ArrowUpRight } from 'lucide-react';
+import { heroContent, socialLinks } from '@/data/content';
 export const Hero = () => {
-
-
+  const reduced = useReducedMotion();
   return (
-    <section id="home" className="relative z-10 flex min-h-[70vh] items-center overflow-hidden py-24 sm:min-h-[75vh] sm:py-28">
-      <div className="pointer-events-none absolute left-1/2 top-0 h-[420px] w-[420px] -translate-x-1/2 rounded-full bg-gradient-to-b from-accent/30 via-accent/5 to-transparent blur-3xl" />
-      <div className="mx-auto flex w-full max-w-6xl flex-col items-center gap-10 px-4 text-center">
-        <motion.div
-          className="relative h-36 w-36 overflow-hidden rounded-full border border-white/20 shadow-[0_20px_80px_rgba(0,0,0,0.5)] sm:h-40 sm:w-40"
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.6 }}
-        >
-          <img
-            src="/assets/Nishant.png"
-            alt="Nishant Raj"
-            className="h-full w-full object-cover"
-          />
-          <span className="pointer-events-none absolute inset-0 rounded-full border border-white/10 opacity-40" />
-        </motion.div>
-        <motion.div
-          className="flex max-w-3xl flex-col items-center gap-4"
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.15, duration: 0.6 }}
-        >
-          <h1 className="text-4xl font-semibold text-white sm:text-5xl">
-            <TypingEffect text="Hi, I am " duration={900} />
-            <span className="text-accent drop-shadow-glow">
-              <TypingEffect text={heroContent.name} duration={900} startDelay={900} />
-            </span>
-          </h1>
-
-          <p className="text-lg font-medium text-accent sm:text-xl">
-            {heroContent.headline}
-          </p>
-          <p className="text-xl text-gray-200 sm:text-2xl">
-            {heroContent.tagline}
-          </p>
-          <p className="max-w-2xl text-balance text-sm leading-relaxed text-gray-400 sm:text-base">
-            {heroContent.statement}
-          </p>
-        </motion.div>
-
-        
-
+    <section id="home" className="hero shell" aria-label="Introduction">
+      <div className="hero-meta mono">
+        <span>DEVELOPER · BUILDER · CURIOUS HUMAN</span>
+        <span className="availability"><i /> OPEN TO OPPORTUNITIES</span>
+      </div>
+      <motion.h1 className="hero-name" aria-label={heroContent.name}
+        initial={reduced ? false : { y: 18, opacity: 0 }} animate={{ y: 0, opacity: 1 }}
+        transition={{ type: 'spring', stiffness: 180, damping: 30 }}>
+        NISHANT <span>RAJ</span><svg className="name-signal" viewBox="0 0 100 100" aria-hidden="true">
+          <path d="M50 0v100M0 50h100M15 15l70 70M15 85l70-70" />
+          <circle cx="50" cy="50" r="28" />
+        </svg>
+      </motion.h1>
+      <div className="hero-bottom">
+        <p>I connect <strong>software, intelligence & the real world.</strong><br />Final-year engineer at NSUT. Building from New Delhi.</p>
+        <div className="hero-actions">
+          <a className="button primary" href="#projects">View my work <ArrowDown size={17} /></a>
+          <a className="text-link" href={socialLinks[0].href} target="_blank" rel="noopener noreferrer">GitHub <ArrowUpRight size={16} /></a>
+        </div>
       </div>
     </section>
   );

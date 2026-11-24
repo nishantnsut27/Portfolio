@@ -4,8 +4,8 @@
   "description": "Portfolio of Nishant Raj, a final-year B.Tech student building immersive, innovative, and reliable digital experiences.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#050506",
-  "theme_color": "#050506",
+  "background_color": "#f2f1eb",
+  "theme_color": "#f2f1eb",
   "icons": [
     {
       "src": "/assets/logo/android-chrome-192x192.png",
