@@ -1,5 +1,5 @@
 import { type FormEvent, useRef, useState } from 'react';
-import { ArrowUpRight, Check, Copy, LoaderCircle, Send } from 'lucide-react';
+import { Check, Copy, LoaderCircle } from 'lucide-react';
 import emailjs from '@emailjs/browser';
 import { contactInfo } from '@/data/content';
 import { SectionHeading } from '@/components/common/SectionHeading';
@@ -36,26 +36,25 @@ export const Contact = () => {
   return (
     <section id="contact" className="contact dark-section section">
       <div className="shell">
-        <SectionHeading title="Let’s make something work" number="06" />
+        <SectionHeading title="Start a conversation" number="06" />
         <div className="contact-grid">
           <Reveal className="contact-copy">
-            <div className="contact-signal" aria-hidden="true"><ArrowUpRight strokeWidth={1} /></div>
             <h3>Good things start<br />with a conversation<span>.</span></h3>
             <p>Have an opportunity, an interesting problem, or a half-formed idea? I’d love to hear about it.</p>
-            <div className="contact-email"><a href={`mailto:${contactInfo.email}`}>{contactInfo.email}<ArrowUpRight size={20} /></a>
+            <div className="contact-email"><a href={`mailto:${contactInfo.email}`}>{contactInfo.email}</a>
               <button onClick={copyEmail} aria-label={copied ? 'Email copied' : 'Copy email address'}>{copied ? <Check size={18} /> : <Copy size={18} />}</button></div>
             <span className="copy-status" role="status">{copied ? 'Email address copied.' : copyError ? 'Please select the email address to copy it.' : ''}</span>
-            <div className="contact-details mono"><span>NEW DELHI, INDIA</span><a href={`tel:+91${contactInfo.phone}`}>+91 {contactInfo.phone} <ArrowUpRight size={14} /></a></div>
+            <div className="contact-details mono"><span>NEW DELHI, INDIA</span><a href={`tel:+91${contactInfo.phone}`}>+91 {contactInfo.phone} </a></div>
             <span className="availability mono"><i /> OPEN TO INTERNSHIPS & FREELANCE</span>
           </Reveal>
           <Reveal className="contact-form-wrap" delay={0.08}>
             <form ref={formRef} onSubmit={handleSubmit} className="contact-form" aria-label="Send Nishant a message" aria-busy={isLoading}>
-              <div className="form-heading mono"><span>START A CONVERSATION</span><span>↗</span></div>
+              <div className="form-heading mono"><span>START A CONVERSATION</span><span>LET’S TALK</span></div>
               <div className="form-field"><label htmlFor="name">Your name</label><input id="name" name="name" autoComplete="name" placeholder="What should I call you?" required maxLength={120} disabled={isLoading} /></div>
               <div className="form-field"><label htmlFor="email">Email address</label><input id="email" name="email" type="email" autoComplete="email" placeholder="you@example.com" required maxLength={254} disabled={isLoading} /></div>
               <div className="form-field"><label htmlFor="message">What’s on your mind?</label><textarea id="message" name="message" rows={4} placeholder="Tell me a little about your idea or opportunity…" required maxLength={5000} disabled={isLoading} /></div>
               {status.type && <p className={`form-status ${status.type}`} role={status.type === 'error' ? 'alert' : 'status'}>{status.message}</p>}
-              <button type="submit" className="button contact-submit" disabled={isLoading}>{isLoading ? <>Sending <LoaderCircle className="spinner" size={18} /></> : <>Send message <Send size={17} /></>}</button>
+              <button type="submit" className="button contact-submit" disabled={isLoading}>{isLoading ? <>Sending <LoaderCircle className="spinner" size={18} /></> : <>Send message </>}</button>
               <p className="form-note">Straight to my inbox. I’ll reply by email.</p>
             </form>
           </Reveal>

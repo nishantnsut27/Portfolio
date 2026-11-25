@@ -85,12 +85,12 @@ const LeetCodeAnalytics = ({ data }) => {
         </svg>
         <h3 className="text-lg font-semibold text-white">LeetCode Analytics</h3>
         <a
-          href="https://leetcode.com/nishantnsut27"
+          href="https://leetcode.com/u/yournishantraj/"
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center gap-1.5 text-xs bg-[#1E293B] border border-slate-700 text-slate-400 px-2.5 py-1 rounded-full hover:text-orange-400 hover:border-orange-500/40 hover:bg-orange-500/5 transition-all duration-200"
         >
-          nishantnsut27
+          yournishantraj
           <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
             <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
             <polyline points="15 3 21 3 21 9"/>

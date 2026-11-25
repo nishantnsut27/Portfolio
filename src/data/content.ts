@@ -153,6 +153,20 @@ export type Project = {
 
 export const spotlightProjects: Project[] = [
   {
+    name: 'PermissionAwareRAG',
+    description:
+      'An enterprise knowledge assistant that checks document permissions before retrieval and generates grounded answers with citations from authorized sources.',
+    liveUrl: 'https://permissionawarerag.streamlit.app/',
+    repoUrl: 'https://github.com/Nishantnsut27/PermissionAwareRAG'
+  },
+  {
+    name: 'TraceDesk',
+    description:
+      'An evidence workspace for investigating service failures with imported logs, Sentry connections, AI-assisted assessments, and citations back to the source evidence.',
+    liveUrl: 'https://tracedesk.nishantraj.me/',
+    repoUrl: 'https://github.com/Nishantnsut27/escalationdesk'
+  },
+  {
     name: 'NSUT Genie',
     description:
       'Campus assistant that consolidates timetables, notices, exam updates, and campus utilities in one responsive dashboard, giving NSUT students a single source of truth for daily workflows.',
@@ -224,7 +238,7 @@ export const educationHistory: Education[] = [
 ];
 
 export const contactInfo = {
-  email: 'nishant30488@gmail.com',
+  email: 'yournishantraj@gmail.com',
   phone: '9717418746',
   location: 'New Delhi, India'
 };

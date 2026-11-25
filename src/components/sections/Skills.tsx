@@ -1,4 +1,4 @@
-import { ArrowUpRight, Braces, Cpu, Workflow } from 'lucide-react';
+import { Braces, Cpu, Workflow } from 'lucide-react';
 import { Reveal } from '@/components/common/Reveal';
 import { SectionHeading } from '@/components/common/SectionHeading';
 import { skills } from '@/data/content';
@@ -9,7 +9,7 @@ const groups = [
 ];
 export const Skills = () => (
   <section id="skills" className="skills section shell">
-    <SectionHeading title="My working toolkit" number="03" />
+    <SectionHeading title="Tools I reach for" number="03" />
     <div className="toolkit-list">
       {groups.map(({ title, note, Icon, names }, index) => <Reveal kind="line" key={title} className="toolkit-row" delay={index * 0.05}>
         <span className="toolkit-index mono">0{index + 1}</span>
@@ -18,7 +18,6 @@ export const Skills = () => (
           const skill = skills.find(item => item.name === name);
           return <li key={name} title={skill?.category}>{name}</li>;
         })}</ul>
-        <ArrowUpRight className="toolkit-arrow" size={26} strokeWidth={1.4} aria-hidden="true" />
       </Reveal>)}
     </div>
   </section>

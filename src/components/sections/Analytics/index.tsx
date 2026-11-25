@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowUpRight } from 'lucide-react';
 import { SectionHeading } from '@/components/common/SectionHeading';
 import { Reveal } from '@/components/common/Reveal';
 import statsData from './data/stats.json';
@@ -52,6 +51,10 @@ const ContestChart = () => {
       <polyline points={points} fill="none" stroke="var(--accent)" strokeWidth="2.5" strokeLinejoin="round" />
       {ratings.map((rating, index) => <circle key={index} cx={16 + index / Math.max(ratings.length - 1, 1) * 608} cy={114 - (rating - min) / (max - min) * 94} r="3.5" fill="var(--accent)"><title>{Math.round(rating)}</title></circle>)}
     </svg>
+    <div className="chart-range mono">
+      <span>{new Date(history[0].contest.startTime * 1000).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' })} · {Math.round(ratings[0]).toLocaleString()} RATING</span>
+      <span>{new Date(history[history.length - 1].contest.startTime * 1000).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' })} · {Math.round(ratings[ratings.length - 1]).toLocaleString()} RATING</span>
+    </div>
   </div>;
 };
 
@@ -78,14 +81,14 @@ export const Analytics = () => {
                 <span>{tab === 'leetcode' ? 'LeetCode' : 'Kaggle'}</span>
               </button>)}
             </div>
-            <span className="mono snapshot-label">PROFILE SNAPSHOT · RECORDED DATA</span>
+            <span className="mono snapshot-label">{platform === 'leetcode' ? `UPDATED ${new Date(statsData.lastUpdated).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).toUpperCase()}` : 'PROFILE SNAPSHOT · RECORDED DATA'}</span>
           </div>
           <AnimatePresence mode="wait" initial={false}>
             <motion.div key={platform} id={`panel-${platform}`} role="tabpanel" aria-labelledby={`tab-${platform}`}
               initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.16 }}>
               {platform === 'leetcode' ? <>
                 <div className="analytics-summary">
-                  <div className="main-stat"><strong>{total}<span>.</span></strong><span>Problems solved</span><a className="text-link" href="https://leetcode.com/nishantnsut27" target="_blank" rel="noopener noreferrer">nishantnsut27 <ArrowUpRight size={15} /></a></div>
+                  <div className="main-stat"><strong>{total}<span>.</span></strong><span>Problems solved</span><a className="text-link" href="https://leetcode.com/u/yournishantraj/" target="_blank" rel="noopener noreferrer">yournishantraj </a></div>
                   <div className="difficulty-stats">{solved.filter(item => item.difficulty !== 'All').map(item => <div key={item.difficulty}>
                     <div><span>{item.difficulty}</span><strong>{item.count}</strong></div><div className="difficulty-track"><span style={{ width: `${item.count / total * 100}%` }} /></div>
                   </div>)}</div>
@@ -96,13 +99,13 @@ export const Analytics = () => {
                 <ContestChart />
                 <ActivityHeatmap days={leetcodeDays} platform="LeetCode" />
               </> : <>
-                <div className="kaggle-summary"><div className="main-stat"><strong>{kaggleCompetitions.length}<span>.</span></strong><span>Recorded competitions</span><a className="text-link" href="https://www.kaggle.com/nishant30488" target="_blank" rel="noopener noreferrer">nishant30488 <ArrowUpRight size={15} /></a></div>
+                <div className="kaggle-summary"><div className="main-stat"><strong>{kaggleCompetitions.length}<span>.</span></strong><span>Recorded competitions</span><a className="text-link" href="https://www.kaggle.com/nishant30488" target="_blank" rel="noopener noreferrer">nishant30488 </a></div>
                   <div className="competition-list">{kaggleCompetitions.map(comp => <a key={comp.name} href={comp.url} target="_blank" rel="noopener noreferrer">
-                    <span>{comp.name}<small className="mono">{comp.total.toLocaleString()} TEAMS</small></span><strong>#{comp.rank.toLocaleString()}</strong><ArrowUpRight size={16} />
+                    <span>{comp.name}<small className="mono">{comp.total.toLocaleString()} TEAMS</small></span><strong>#{comp.rank.toLocaleString()}</strong>
                   </a>)}</div></div>
                 <ActivityHeatmap days={kaggleDays} platform="Kaggle" />
                 <div className="kaggle-extras"><div><span className="mono">EARNED BADGES / {kaggleBadges.length}</span><div className="badge-list">{kaggleBadges.map((badge, index) => <img key={index} src={badge.src} alt={`${badge.name}, ${badge.subtitle}`} title={`${badge.name} · ${badge.subtitle}`} width="32" height="32" loading="lazy" />)}</div></div>
-                  <div><span className="mono">MORE EXPERIMENTS</span>{kaggleActiveCompetitions.map(comp => <a key={comp.name} className="text-link" href={comp.url} target="_blank" rel="noopener noreferrer">{comp.name}<ArrowUpRight size={15} /></a>)}</div></div>
+                  <div><span className="mono">MORE EXPERIMENTS</span>{kaggleActiveCompetitions.map(comp => <a key={comp.name} className="text-link" href={comp.url} target="_blank" rel="noopener noreferrer">{comp.name}</a>)}</div></div>
               </>}
             </motion.div>
           </AnimatePresence>
