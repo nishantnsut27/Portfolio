@@ -1,0 +1,40 @@
+header.top { align-items: center; }
+.top .logo { --look-x: 0; --look-y: 0; margin-right: auto; height: 44px; padding: 0; }
+.logo svg { display: block; width: 54px; height: 54px; margin: -8px 0 0 -3px; overflow: visible; }
+.logo-tail { transform-origin: 50px 51px; }
+.logo-eyes { transform-origin: 26.5px 28.8px; }
+.logo-smile { opacity: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The mouth is nearest and the cheeks are furthest, so the head seems to turn. */
+  .logo-cheeks { translate: calc(var(--look-x) * 0.9px) calc(var(--look-y) * 0.7px); transition: translate 0.18s ease-out; }
+  .logo-eyes, .logo-smile { translate: calc(var(--look-x) * 2.4px) calc(var(--look-y) * 1.9px); transition: translate 0.18s ease-out; }
+  .logo-mouth { translate: calc(var(--look-x) * 3px) calc(var(--look-y) * 2.3px); transition: translate 0.18s ease-out; }
+  .logo-eyes { animation: logo-blink 7s infinite; }
+  .logo:is(:hover, :focus-visible) .logo-tail { animation: logo-sway 1.2s ease-in-out infinite; }
+  /* Petting it closes its eyes. */
+  .logo:is(:hover, :focus-visible) .logo-eyes { opacity: 0; }
+  .logo:is(:hover, :focus-visible) .logo-smile { opacity: 1; }
+}
+@keyframes logo-blink {
+  0%, 38%, 41%, 92%, 95%, 98%, 100% { scale: 1; }
+  39.5%, 93.5%, 96.5% { scale: 1 0.08; }
+}
+@keyframes logo-sway {
+  0%, 100% { rotate: 0deg; }
+  30% { rotate: 9deg; }
+  72% { rotate: -3deg; }
+}
+
+/* The four links leave little room for the logo on phones. */
+@media (max-width: 699px) {
+  .logo svg { width: 48px; height: 48px; margin: -2px 0 0 -2px; }
+}
+@media (max-width: 379px) {
+  .logo svg { width: 40px; height: 40px; margin-top: 2px; }
+}
+@media (max-width: 349px) {
+  header.top { padding-inline: 12px; }
+  header.top nav { gap: 11px; font-size: 15px; }
+  .logo svg { width: 36px; height: 36px; margin-top: 4px; }
+}

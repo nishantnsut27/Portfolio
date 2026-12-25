@@ -8,3 +8,9 @@ dist/
 .vscode/
 .idea
 TESTING_REPORT.md
+dist-ssr/
+.cache/
+.oil-ui/
+artifacts/
+playwright-report/
+test-results/

@@ -1,177 +1,100 @@
-import { FormEvent, useRef, useState } from 'react';
-import { Send } from 'lucide-react';
-import { SectionHeading } from '@/components/common/SectionHeading';
+import { useRef, useState, type FormEvent } from 'react';
 import emailjs from '@emailjs/browser';
+import { person } from '@/data/content';
+import { WIRES } from '@/lib/wires';
+import { Dawn } from '@/components/Dawn';
 
-
-type FormField = 'name' | 'email' | 'message';
-
-type FormState = Record<FormField, string>;
+type Status = 'idle' | 'sending' | 'sent' | 'failed';
 
 export const Contact = () => {
-  const [formState, setFormState] = useState<FormState>({ name: '', email: '', message: '' });
-  const [tilt, setTilt] = useState({ x: 0, y: 0 });
-  const [isLoading, setIsLoading] = useState(false);
-  const [status, setStatus] = useState<{ type: 'success' | 'error' | null; message: string }>({
-    type: null,
-    message: '',
-  });
-  const cardRef = useRef<HTMLDivElement>(null);
-  const formRef = useRef<HTMLFormElement>(null);
+  const form = useRef<HTMLFormElement>(null);
+  const [status, setStatus] = useState<Status>('idle');
+  const [copied, setCopied] = useState(false);
 
-  const handleChange = (field: FormField) => (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    setFormState((prev) => ({ ...prev, [field]: event.target.value }));
-  };
-
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  const submit = async (event: FormEvent) => {
     event.preventDefault();
-    if (!formRef.current) return;
-
+    if (!form.current || status === 'sending') return;
+    setStatus('sending');
     try {
-      setIsLoading(true);
-      setStatus({ type: null, message: '' });
-
       await emailjs.sendForm(
         import.meta.env.VITE_EMAILJS_SERVICE_ID,
         import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
-        formRef.current,
-        import.meta.env.VITE_EMAILJS_PUBLIC_KEY
+        form.current,
+        import.meta.env.VITE_EMAILJS_PUBLIC_KEY,
       );
-
-      setStatus({
-        type: 'success',
-        message: 'Your message has been sent successfully! I\'ll get back to you soon.'
-      });
-      setFormState({ name: '', email: '', message: '' });
-      setTimeout(() => {
-        setStatus({ type: null, message: '' });
-      }, 4000);
-    } catch (error) {
-      console.error('Failed to send message:', error);
-      setStatus({
-        type: 'error',
-        message: 'There was an error sending your message. Please try again or contact me directly.'
-      });
-      setTimeout(() => {
-        setStatus({ type: null, message: '' });
-      }, 4000);
-    } finally {
-      setIsLoading(false);
+      form.current.reset();
+      setStatus('sent');
+    } catch {
+      setStatus('failed');
     }
   };
-  const disabled = !formState.name.trim() || !formState.email.trim() || !formState.message.trim();
 
-  const resetTilt = () => setTilt({ x: 0, y: 0 });
-
-  const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (event.pointerType !== 'mouse') return;
-    const node = cardRef.current;
-    if (!node) return;
-    const rect = node.getBoundingClientRect();
-    const offsetX = event.clientX - rect.left;
-    const offsetY = event.clientY - rect.top;
-    const rotateX = ((rect.height / 2 - offsetY) / rect.height) * 12;
-    const rotateY = ((offsetX - rect.width / 2) / rect.width) * 14;
-    setTilt({ x: rotateX, y: rotateY });
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(person.email);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      window.location.href = `mailto:${person.email}`;
+    }
   };
+
   return (
-    <section id="contact" className="relative z-10 py-28">
-      <div className="mx-auto w-full max-w-5xl px-4">
-        <SectionHeading
-          title="Contact"
-          description="Let's connect and create something memorable."
-          align="center"
-        />
-        <div className="mt-16 flex justify-center">
-          <div className="w-full max-w-4xl [perspective:1600px]">
-            <div
-              ref={cardRef}
-              className="relative min-h-[640px] w-full overflow-hidden rounded-[32px] border border-white/10 bg-[rgba(12,12,14,0.85)] shadow-[0_40px_120px_rgba(0,0,0,0.55)] backdrop-blur-2xl"
-              style={{ transformStyle: 'preserve-3d', transform: `rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)` }}
-              onPointerMove={handlePointerMove}
-              onPointerLeave={resetTilt}
-            >
-              <div className="flex h-full flex-col rounded-[32px] p-10 sm:p-12" style={{ backfaceVisibility: 'hidden' }}>
-                <div className="flex items-start justify-between gap-6">
-                  <div>
-                    <p className="text-3xl font-bold text-white">Get in touch</p>
-                    <h3 className="mt-4 text-sm uppercase tracking-[0.35em] text-gray-500">Drop me a line</h3>
-                  </div>
-                </div>
-                <form ref={formRef} onSubmit={handleSubmit} className="mt-12 flex flex-col gap-6">
-                  {status.type && (
-                    <div className={`p-4 rounded-lg ${
-                      status.type === 'success' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
-                    }`}>
-                      {status.message}
-                    </div>
-                  )}
-                  <div>
-                    <label htmlFor="name" className="text-xs uppercase tracking-[0.35em] text-gray-500">Name</label>
-                    <input
-                      id="name"
-                      name="name"
-                      autoComplete="name"
-                      value={formState.name}
-                      onChange={handleChange('name')}
-                      className="mt-3 w-full rounded-2xl border border-white/10 bg-black/70 px-4 py-3 text-sm text-white outline-none transition focus:border-white/30"
-                      placeholder="Your Name"
-                      required
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="email" className="text-xs uppercase tracking-[0.35em] text-gray-500">Email</label>
-                    <input
-                      id="email"
-                      name="email"
-                      type="email"
-                      autoComplete="email"
-                      value={formState.email}
-                      onChange={handleChange('email')}
-                      className="mt-3 w-full rounded-2xl border border-white/10 bg-black/70 px-4 py-3 text-sm text-white outline-none transition focus:border-white/30"
-                      placeholder="you@example.com"
-                      required
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="message" className="text-xs uppercase tracking-[0.35em] text-gray-500">Message</label>
-                    <textarea
-                      id="message"
-                      name="message"
-                      value={formState.message}
-                      onChange={handleChange('message')}
-                      className="mt-3 h-32 w-full resize-none rounded-2xl border border-white/10 bg-black/70 px-4 py-3 text-sm text-white outline-none transition focus:border-white/30"
-                      placeholder="Tell me about the opportunity or idea."
-                      required
-                    />
-                  </div>
-                  <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                    <button
-                      type="submit"
-                      disabled={disabled || isLoading}
-                      className="inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-semibold text-black transition hover:bg-[#2ea4e4] disabled:pointer-events-none disabled:opacity-50"
-                    >
-                      {isLoading ? (
-                        <>
-                          <div className="h-4 w-4 animate-spin rounded-full border-2 border-black border-t-transparent" />
-                          Sending...
-                        </>
-                      ) : (
-                        <>
-                          <Send className="h-4 w-4" />
-                          Send Message
-                        </>
-                      )}
-                    </button>
-                    <p className="text-xs text-gray-500 sm:text-right">Prefer email? Reach out directly at nishant30488@gmail.com.</p>
-                  </div>
-                </form>
-              </div>
-              <div className="pointer-events-none absolute inset-0 rounded-[32px] border border-white/5" style={{ mixBlendMode: 'plus-lighter' }} />
-            </div>
-          </div>
-        </div>
+    <section id="contact" className="contact" tabIndex={-1}>
+      <div className="sockets" aria-hidden="true">
+        {WIRES.map((colour, k) => (
+          <i key={colour} data-wire={`socket-${k}`} />
+        ))}
       </div>
+      <div className="contact-in">
+        <div>
+          <h2>All seven wires end with me</h2>
+          <p className="contact-mail">
+            <a href={`mailto:${person.email}`}>{person.email}</a>
+            <button type="button" className="btn btn-light" onClick={copy}>
+              {copied ? 'Copied' : 'Copy'}
+            </button>
+          </p>
+          <p className="contact-links">
+            {person.resume && (
+              <a className="link" href={person.resume}>
+                Résumé
+              </a>
+            )}
+            {person.links.map((l) => (
+              <a key={l.label} className="link" href={l.href} target="_blank" rel="noreferrer">
+                {l.label}
+              </a>
+            ))}
+          </p>
+        </div>
+        <form ref={form} onSubmit={submit}>
+          <label>
+            Your name
+            <input name="name" autoComplete="name" required maxLength={100} />
+          </label>
+          <label>
+            Your email
+            <input name="email" type="email" autoComplete="email" required maxLength={200} />
+          </label>
+          <label>
+            Message
+            <textarea name="message" rows={5} required maxLength={5000} />
+          </label>
+          <button type="submit" className="btn btn-light" disabled={status === 'sending'}>
+            {status === 'sending' ? 'Sending' : 'Send message'}
+          </button>
+          <p role="status" className="form-status">
+            {status === 'sent' && 'Sent. I’ll reply by email.'}
+            {status === 'failed' && (
+              <>
+                That didn’t send, and your message is still here. Try again, or write to <a href={`mailto:${person.email}`}>{person.email}</a>.
+              </>
+            )}
+          </p>
+        </form>
+      </div>
+      <Dawn />
     </section>
   );
 };

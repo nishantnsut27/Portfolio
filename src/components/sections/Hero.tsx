@@ -1,54 +1,49 @@
-import { motion } from 'framer-motion';
-import { heroContent } from '@/data/content';
-import { TypingEffect } from '@/components/TypingEffect';
+import { person, projects } from '@/data/content';
+import { WIRES } from '@/lib/wires';
 
-export const Hero = () => {
-
-
-  return (
-    <section id="home" className="relative z-10 flex min-h-[70vh] items-center overflow-hidden py-24 sm:min-h-[75vh] sm:py-28">
-      <div className="pointer-events-none absolute left-1/2 top-0 h-[420px] w-[420px] -translate-x-1/2 rounded-full bg-gradient-to-b from-accent/30 via-accent/5 to-transparent blur-3xl" />
-      <div className="mx-auto flex w-full max-w-6xl flex-col items-center gap-10 px-4 text-center">
-        <motion.div
-          className="relative h-36 w-36 overflow-hidden rounded-full border border-white/20 shadow-[0_20px_80px_rgba(0,0,0,0.5)] sm:h-40 sm:w-40"
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.6 }}
-        >
-          <img
-            src="/assets/Nishant.png"
-            alt="Nishant Raj"
-            className="h-full w-full object-cover"
-          />
-          <span className="pointer-events-none absolute inset-0 rounded-full border border-white/10 opacity-40" />
-        </motion.div>
-        <motion.div
-          className="flex max-w-3xl flex-col items-center gap-4"
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.15, duration: 0.6 }}
-        >
-          <h1 className="text-4xl font-semibold text-white sm:text-5xl">
-            <TypingEffect text="Hi, I am " duration={900} />
-            <span className="text-accent drop-shadow-glow">
-              <TypingEffect text={heroContent.name} duration={900} startDelay={900} />
-            </span>
-          </h1>
-
-          <p className="text-lg font-medium text-accent sm:text-xl">
-            {heroContent.headline}
-          </p>
-          <p className="text-xl text-gray-200 sm:text-2xl">
-            {heroContent.tagline}
-          </p>
-          <p className="max-w-2xl text-balance text-sm leading-relaxed text-gray-400 sm:text-base">
-            {heroContent.statement}
-          </p>
-        </motion.div>
-
-        
-
-      </div>
-    </section>
-  );
-};
+export const Hero = ({ onPoint }: { onPoint: (wire: number | null) => void }) => (
+  <section id="top" className="hero">
+    <div className="hero-words">
+      <h1>
+        Nishant <br />
+        Raj
+      </h1>
+      <p className="hero-intro">
+        I’m a final-year electronics student at NSUT Delhi who builds full-stack apps and AI tools. I’m looking for an internship. Each wire here runs to something I made.
+      </p>
+      <p className="hero-links">
+        <a className="btn btn-solid" href="/contact">
+          Write to me
+        </a>
+        {person.resume && (
+          <a className="link" href={person.resume}>
+            Résumé
+          </a>
+        )}
+        {person.links.slice(0, 2).map((l) => (
+          <a key={l.label} className="link" href={l.href} target="_blank" rel="noreferrer">
+            {l.label}
+          </a>
+        ))}
+      </p>
+      <p className="hero-proof">
+        <a href="/results">41st of 4,317 on Kaggle, and 3rd among 1,500+ teams at the NSUT Hackathon.</a>
+      </p>
+    </div>
+    <span className="gutter" data-wire="gutter" />
+    <nav className="plugs" aria-label="Projects" onPointerLeave={() => onPoint(null)}>
+      <ol>
+        {projects.map((p, k) => (
+          <li key={p.id}>
+            <a href={`/projects/${p.id}`} onPointerEnter={(e) => e.pointerType === 'mouse' && onPoint(k)} onFocus={() => onPoint(k)} onBlur={() => onPoint(null)}>
+              <span className="plug" data-wire={`plug-${k}`} style={{ color: WIRES[k] }} aria-hidden="true" />
+              <span className="plug-name">{p.name}</span>
+              <span className="plug-short">{p.short}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+    <span className="sweep" data-wire="sweep" />
+  </section>
+);
