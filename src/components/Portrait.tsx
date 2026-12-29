@@ -94,14 +94,22 @@ export const Portrait = () => {
 
   return (
     <figure className="portrait">
+      <svg className="portrait-mask" width="0" height="0" aria-hidden="true">
+        <defs>
+          <clipPath id="portrait-cut" clipPathUnits="objectBoundingBox">
+            <path transform="scale(.0011111111)" d="M25 900 L40 806 Q56 649 168 601 L182 575 Q221 551 277 541 L303 532 L327 501 L345 490 L354 394 L351 361 Q328 368 330 300 Q329 276 341 265 L336 211 L337 177 Q331 138 379 114 L383 93 L389 99 Q403 54 439 54 Q472 40 511 65 L557 80 Q614 128 636 174 Q661 235 610 316 Q615 314 609 336 L594 380 Q591 405 568 408 L553 487 L566 501 L599 534 L625 556 Q680 563 730 597 L744 620 Q832 669 863 900 Z" />
+          </clipPath>
+        </defs>
+      </svg>
+      <div className="sun" aria-hidden="true" />
       <div className="portrait-photo">
         <img ref={image} src={photo} alt="Nishant Raj, standing outdoors with a backpack" width={900} height={900} loading="eager" decoding="async" draggable={false} />
         <canvas ref={layer} aria-hidden="true" width={GRID} height={GRID} />
       </div>
       <svg className="portrait-pixels" viewBox="0 0 32 32" aria-hidden="true">
-        <path fill="currentColor" d="M25 0h1v1h-1zM27 1h2v2h-2zM31 5h1v1h-1zM29 7h1v1h-1zM0 26h1v1H0zM3 28h2v2H3zM6 31h1v1H6z" />
-        <path fill="#ff822e" d="M30 0h1v1h-1zM29 4h1v1h-1zM1 30h1v1H1zM2 27h1v1H2z" />
-        <path fill="var(--board)" d="M24 2h1v1h-1zM28 5h1v1h-1zM1 24h1v1H1zM5 29h1v1H5z" />
+        <path fill="var(--signal)" d="M2 5h1v1H2zm2 2h2v2H4zM30 22h1v1h-1zM28 23h2v2h-2z" />
+        <path fill="currentColor" d="M5 4h1v1H5zM30 25h1v1h-1z" />
+        <path fill="var(--board)" d="M0 29h3v1H0zm3 1h2v3H3zm2-2h1v1H5zM7 31h1v2H7zm20-2h1v1h-1zm1 1h4v3h-4zm-3 1h1v1h-1z" />
       </svg>
       <button ref={replay} type="button" className="portrait-replay" aria-label="Pixelate Nishant’s portrait" hidden />
     </figure>

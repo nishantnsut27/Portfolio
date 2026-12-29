@@ -1,12 +1,13 @@
 import { StrictMode } from 'react';
 import { renderToString } from 'react-dom/server';
 import App from './App';
+import { projects } from './data/content';
 
 export { pages } from './lib/route';
 
-export const render = () =>
+export const render = (target: string) =>
   renderToString(
     <StrictMode>
-      <App />
+      <App project={projects.find(p => p.id === target)} />
     </StrictMode>,
   );

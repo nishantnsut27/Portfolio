@@ -1,20 +1,22 @@
 import { Logo } from '@/components/Logo';
 import { Backdrop } from '@/components/Backdrop';
 import { Hero } from '@/components/sections/Hero';
+import { Gallery } from '@/components/sections/Gallery';
+import { type Project } from '@/data/content';
 import { Work } from '@/components/sections/Work';
 import { Results } from '@/components/sections/Results';
 import { About } from '@/components/sections/About';
 import { Contact } from '@/components/sections/Contact';
 import { useRoutes } from '@/lib/route';
 
-const App = () => {
-  useRoutes();
+const App = ({ project }: { project?: Project }) => {
+  useRoutes(project?.id);
 
   return (
     <div className="page">
       <Backdrop />
-      <a className="skip" href="/projects">
-        Skip to the projects
+      <a className="skip" href={project ? '#' + project.id : '/projects'}>
+        Skip to {project ? project.name : 'the projects'}
       </a>
       <header className="top">
         <Logo />
@@ -26,10 +28,14 @@ const App = () => {
         </nav>
       </header>
       <main>
-        <Hero />
-        <Work />
-        <Results />
-        <About />
+        {project ? <Work project={project} /> : (
+          <>
+            <Hero />
+            <Gallery />
+            <Results />
+            <About />
+          </>
+        )}
         <Contact />
       </main>
     </div>

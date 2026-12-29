@@ -1,38 +1,13 @@
 .backdrop {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  overflow: hidden;
-  background: linear-gradient(116deg, #fffef9, var(--board) 58%, #e7f4ea);
-}
-.backdrop svg {
-  position: absolute;
-  top: -12%;
-  right: -9%;
-  width: clamp(290px, 35vw, 700px);
-  fill: #316543;
-  opacity: .085;
-  filter: blur(14px);
-  transform-origin: 95% 10%;
-}
-.backdrop svg + svg {
-  top: auto;
-  bottom: -15%;
-  right: auto;
-  left: -12%;
-  opacity: .075;
-  transform-origin: center;
-  rotate: 173deg;
+  position: fixed; inset: -10%; pointer-events: none; opacity: .05;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.83' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' opacity='.86' d='M0 0h160v160H0z'/%3E%3C/svg%3E");
 }
 @media (prefers-reduced-motion: no-preference) {
-  .backdrop svg { animation: sway 13s ease-in-out alternate infinite; }
-  .backdrop svg + svg { animation-delay: -8s; animation-duration: 17s; }
+  .backdrop { animation: paper-grain 6s steps(8) infinite; }
+  @keyframes paper-grain {
+    30% { transform: translate(3%, 2%); }
+    60% { transform: translate(-2%, 4%); }
+    90% { transform: translate(1%, -2%); }
+  }
 }
-@keyframes sway {
-  from { transform: rotate(-4deg); }
-  55% { transform: rotate(2deg); }
-  to { transform: rotate(-1deg) translateY(3%); }
-}
-@media (forced-colors: active) {
-  .backdrop { display: none; }
-}
+@media (forced-colors: active) { .backdrop { display: none; } }

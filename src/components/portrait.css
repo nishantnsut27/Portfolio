@@ -1,24 +1,40 @@
-.portrait { position: relative; margin: 0; isolation: isolate; }
+.portrait { position: relative; margin: 0; isolation: isolate; aspect-ratio: 1; }
+@media (max-width: 699px) { .portrait .portrait-photo::after { opacity: .17; } }
+.portrait-mask { position: absolute; }
+.sun {
+  position: absolute; inset: 11% 3% 0 8%; border-radius: 50%;
+  background: var(--signal);
+}
+.sun::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit;
+  background: radial-gradient(#441705 1px, transparent 1.3px) 0 0 / 4px 4px;
+  mask-image: linear-gradient(145deg, black, transparent 52%); opacity: .36;
+}
 .portrait-photo {
-  position: relative;
-  overflow: hidden;
-  border-radius: 6% 0;
-  /* Two stepped corners on the same 32 × 32 grid as the pixel layer. */
-  clip-path: polygon(
-    0 0, 75% 0, 75% 3.125%, 84.375% 3.125%, 84.375% 9.375%,
-    90.625% 9.375%, 90.625% 15.625%, 93.75% 15.625%, 93.75% 21.875%,
-    96.875% 21.875%, 96.875% 28.125%, 100% 28.125%, 100% 100%,
-    25% 100%, 25% 96.875%, 15.625% 96.875%, 15.625% 90.625%,
-    9.375% 90.625%, 9.375% 84.375%, 6.25% 84.375%, 6.25% 78.125%,
-    3.125% 78.125%, 3.125% 71.875%, 0 71.875%
-  );
+  position: absolute; inset: 0; clip-path: url(#portrait-cut);
+  filter: grayscale(1) contrast(1.17) brightness(1.07); transition: filter .55s ease;
+}
+.portrait-photo::after {
+  content: ''; position: absolute; inset: 0; mix-blend-mode: overlay;
+  background: radial-gradient(#111 1px, #fff 1.7px) 0 0 / 3px 3px;
+  opacity: .36; transition: opacity .5s;
 }
 .portrait-photo img { display: block; width: 100%; height: auto; user-select: none; }
 .portrait-photo canvas, .portrait-pixels, .portrait-replay { position: absolute; inset: 0; width: 100%; height: 100%; }
 .portrait-photo canvas { image-rendering: pixelated; }
-.portrait-pixels { pointer-events: none; color: var(--accent); }
-.portrait-replay { border-radius: 6%; cursor: pointer; touch-action: manipulation; }
+.portrait-pixels { pointer-events: none; color: var(--ink); }
+.portrait-replay { border-radius: 48% 48% 0 0; cursor: pointer; touch-action: manipulation; }
 .portrait-replay[hidden] { display: none; }
+.portrait:focus-within .portrait-photo { filter: none; }
+.portrait:focus-within .portrait-photo::after { opacity: 0; }
+@media (hover: hover) {
+  .portrait:hover .portrait-photo { filter: none; }
+  .portrait:hover .portrait-photo::after { opacity: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sun { animation: sun-drift 11s ease-in-out infinite alternate; }
+  @keyframes sun-drift { to { transform: translate(-3%, -4%); } }
+}
 @media (prefers-reduced-motion: reduce) {
   .portrait-replay, .portrait-photo canvas { display: none; }
 }

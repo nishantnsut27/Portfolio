@@ -44,29 +44,48 @@ const Crowd = ({ total, mark, tag, label }: { total: number; mark: number; tag: 
   );
 };
 
+type PlacementProps = {
+  title: string;
+  rank: number;
+  suffix: string;
+  total: number;
+  teams?: boolean;
+  description: string;
+  href?: string;
+};
+
+const Placement = ({ title, rank, suffix, total, teams, description, href }: PlacementProps) => {
+  const count = total.toLocaleString('en-US') + (teams ? '+ teams' : ' entries');
+  return (
+    <article className="result">
+      <h3>{title}</h3>
+      <p className="rank">
+        <strong>{rank}<sup>{suffix}</sup></strong> of {count}
+      </p>
+      <p>{description}</p>
+      <details>
+        <summary><span>Show chart</span><span>Hide chart</span></summary>
+        <p className="aside">Each square represents {teams ? 'one team' : 'one entry'}, starting with first place. The dark squares finished ahead of {teams ? 'us' : 'me'}.</p>
+        <Crowd total={total} mark={rank} tag={teams ? 'us' : 'me'} label={`${rank - 1} ahead of ${teams ? 'my team' : 'me'} in a field of ${count}.`} />
+      </details>
+      {href && <a href={href} target="_blank" rel="noreferrer" className="link">View leaderboard</a>}
+    </article>
+  );
+};
+
 export const Results = () => (
   <section id="results" className="results" tabIndex={-1}>
     <h2>Competition results</h2>
-    <div className="result result-full">
-      <div>
-        <h3>41st out of 4,317 on Kaggle</h3>
-        <p>
-          On Kaggle, everybody gets the same data and the most accurate prediction wins. In{' '}
-          <a className="link" href="https://www.kaggle.com/competitions/playground-series-s6e1/leaderboard" target="_blank" rel="noreferrer">
-            this contest
-          </a>{' '}
-          we predicted students’ test scores. That puts me in the top 1%.
-        </p>
-        <p className="aside">Each square is one entry on the leaderboard, best first. Dark ones finished ahead of me, pale ones behind.</p>
-      </div>
-      <Crowd total={4317} mark={41} tag="me, 41st" label="4,317 squares in rows, best first. The 41st is marked as me: 40 ahead, 4,276 behind." />
-    </div>
-    <div className="result">
-      <div>
-        <h3>3rd of 1,500+ teams at the NSUT Hackathon</h3>
-        <p>My team’s result in 2024. Same drawing, same scale, except that a square is now a whole team.</p>
-      </div>
-      <Crowd total={1500} mark={3} tag="us, 3rd" label="1,500 squares in rows, best first. The third is marked as my team." />
+    <div className="placements">
+      <Placement
+        title="Kaggle" rank={41} suffix="st" total={4317}
+        description="My model predicted students’ test scores and finished in the top 1%."
+        href="https://www.kaggle.com/competitions/playground-series-s6e1/leaderboard"
+      />
+      <Placement
+        title="NSUT Hackathon" rank={3} suffix="rd" total={1500} teams
+        description="My team took third place at the 2024 NSUT Hackathon."
+      />
     </div>
     <h3 className="leet-title">LeetCode practice</h3>
     <LeetCode />

@@ -1,4 +1,3 @@
-
 const past = [
   {
     when: '2023 – 2027',
@@ -17,7 +16,7 @@ const EducationTimeline = () => (
     {past.map(({ when, what, note }) => (
       <li key={what}>
         <p className="when">{when}</p>
-        <h3>{what}</h3>
+        <h4>{what}</h4>
         <p>{note}</p>
       </li>
     ))}
@@ -37,6 +36,9 @@ export const About = () => (
       </p>
       <p>I’m looking for internships and freelance work in full-stack development or applied AI.</p>
     </div>
-    <EducationTimeline />
+    <div className="education">
+      <h3>Education</h3>
+      <EducationTimeline />
+    </div>
   </section>
 );

@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
 import { projects } from '@/data/content';
 
-/** The site is one long page. Every section also has an address of its own. */
-type Page = { path: string; target: string; description: string };
+/** Each project has its own page. The remaining routes are sections on the homepage. */
+type Page = { title?: string; path: string; target: string; description: string };
 
 const about = 'Nishant Raj is a final-year electronics student at NSUT Delhi who builds full-stack apps and AI tools.';
 
@@ -17,7 +17,7 @@ export const pages: Page[] = [
     target: 'projects',
     description: 'TraceDesk, Permission-Aware RAG, LLM Arena, Soundrift and three more, each with its code and most with a demo to play with.',
   },
-  ...projects.map((p) => ({ path: `/projects/${p.id}`, target: p.id, description: p.lead })),
+  ...projects.map((p) => ({ path: `/projects/${p.id}`, target: p.id, title: `${p.name} | Nishant Raj`, description: p.lead })),
   {
     path: '/results',
     target: 'results',
@@ -32,7 +32,7 @@ export const pages: Page[] = [
 ];
 
 const clean = (path: string) => path.replace(/\/+$/, '') || '/';
-const find = (path: string) => pages.find((p) => p.path === clean(path));
+export const findPage = (path: string) => pages.find((p) => p.path === clean(path));
 
 const show = (page: Page, behavior: ScrollBehavior) => {
   const node = document.getElementById(page.target);
@@ -42,13 +42,18 @@ const show = (page: Page, behavior: ScrollBehavior) => {
 };
 
 /** Turns clicks on links like /about into a scroll, and opens the page at the right section. */
-export function useRoutes() {
+export function useRoutes(projectId?: string) {
   useEffect(() => {
+    if (projectId) return;
     // Links shared before the site had real addresses looked like /#about.
     const old = pages.find((p) => window.location.hash.slice(1) === p.target);
+    if (old?.path.startsWith('/projects/')) {
+      window.location.replace(old.path + '/');
+      return;
+    }
     if (old) window.history.replaceState(null, '', old.path);
 
-    const first = find(window.location.pathname);
+    const first = findPage(window.location.pathname);
     // A reload or the back button already restores the scroll position.
     const [entry] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
     let touched = false;
@@ -65,8 +70,8 @@ export function useRoutes() {
       if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const link = (event.target as Element).closest?.('a');
       if (!link || link.target || link.origin !== window.location.origin) return;
-      const page = find(link.pathname);
-      if (!page) return;
+      const page = findPage(link.pathname);
+      if (!page || page.path.startsWith('/projects/')) return;
       event.preventDefault();
       touched = true;
       if (clean(window.location.pathname) !== page.path) window.history.pushState(null, '', page.path);
@@ -82,5 +87,5 @@ export function useRoutes() {
       document.removeEventListener('click', click);
       hands.forEach((type) => window.removeEventListener(type, take));
     };
-  }, []);
+  }, [projectId]);
 }

@@ -25,6 +25,7 @@ type Detail = { title: string; body: string };
 
 export type Project = {
   id: string;
+  category: 'AI' | 'Web' | 'Hardware';
   name: string;
   /** Caption in the project index. */
   short: string;
@@ -44,13 +45,11 @@ export type Project = {
   shotSize?: [number, number];
 };
 
-/**
- * Wire order follows the resistor code, with rose replacing blue in this palette,
- * so the first project is brown (1) and the seventh is violet (7).
- */
+/** Shown in this order in the gallery and next-project links. */
 export const projects: Project[] = [
   {
     id: 'tracedesk',
+    category: 'AI',
     name: 'TraceDesk',
     short: 'Trace failed requests across services',
     lead: 'TraceDesk follows a failed request across services and points to the log entry that explains what went wrong.',
@@ -75,7 +74,25 @@ export const projects: Project[] = [
     shotAlt: 'TraceDesk showing a failed checkout request traced from the gateway to the billing service',
   },
   {
+    id: 'smart-intruder',
+    category: 'Hardware',
+    name: 'Smart Intruder',
+    short: 'A motion-triggered ESP32 camera',
+    lead: 'A motion sensor, a buzzer and a tiny camera that photographs whoever walks in and sends the picture to a phone.',
+    notes: [
+      'A college team project on an ESP32-CAM. Motion raises an interrupt, the buzzer sounds for two seconds, the flash fires for 150 milliseconds, and the photo goes out over HTTPS.',
+      'The whole firmware is one Arduino sketch.',
+    ],
+    details: [],
+    stack: 'Arduino C++, ESP32-CAM, HC-SR501 PIR sensor',
+    code: 'https://github.com/Nishantnsut27/Smart-intruder-system',
+    shot: intruder,
+    shotAlt: 'ESP32-CAM, motion sensor and buzzer wired on a breadboard, next to a phone that reads Intruder Detected',
+    shotSize: [1536, 1024],
+  },
+  {
     id: 'permission-aware-rag',
+    category: 'AI',
     name: 'Permission-Aware RAG',
     short: 'Search files you have access to',
     lead: 'This assistant checks which documents you can open before it searches for an answer.',
@@ -102,6 +119,7 @@ export const projects: Project[] = [
   },
   {
     id: 'llm-arena',
+    category: 'AI',
     name: 'LLM Arena',
     short: 'Compare three AI responses',
     lead: 'I built LLM Arena to compare how three models answer the same question. You can time them and vote for the best answer.',
@@ -128,6 +146,7 @@ export const projects: Project[] = [
   },
   {
     id: 'soundrift',
+    category: 'Web',
     name: 'Soundrift',
     short: 'Play cached music offline',
     lead: 'A music player for people whose internet comes and goes. The song keeps playing when the network doesn’t.',
@@ -152,23 +171,8 @@ export const projects: Project[] = [
     shotAlt: 'Soundrift home screen with a featured song and a row of trending tracks',
   },
   {
-    id: 'smart-intruder',
-    name: 'Smart Intruder',
-    short: 'A motion-triggered ESP32 camera',
-    lead: 'A motion sensor, a buzzer and a tiny camera that photographs whoever walks in and sends the picture to a phone.',
-    notes: [
-      'A college team project on an ESP32-CAM. Motion raises an interrupt, the buzzer sounds for two seconds, the flash fires for 150 milliseconds, and the photo goes out over HTTPS.',
-      'The whole firmware is one Arduino sketch.',
-    ],
-    details: [],
-    stack: 'Arduino C++, ESP32-CAM, HC-SR501 PIR sensor',
-    code: 'https://github.com/Nishantnsut27/Smart-intruder-system',
-    shot: intruder,
-    shotAlt: 'ESP32-CAM, motion sensor and buzzer wired on a breadboard, next to a phone that reads Intruder Detected',
-    shotSize: [1536, 1024],
-  },
-  {
     id: 'nsut-genie',
+    category: 'Web',
     name: 'NSUT Genie',
     short: 'NSUT timetables and notices',
     lead: 'Timetables, notices, exam updates and a campus map for NSUT students, so nobody has to ask the class group again. Built with a teammate.',
@@ -182,6 +186,7 @@ export const projects: Project[] = [
   },
   {
     id: 'muscle-torture',
+    category: 'Web',
     name: 'Muscle Torture Fitness',
     short: 'A local gym’s plans and trainers',
     lead: 'I built a site where visitors can compare membership plans, meet the trainers and contact the gym on WhatsApp.',
