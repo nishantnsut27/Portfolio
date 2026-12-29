@@ -103,7 +103,7 @@ export const Portrait = () => {
       </svg>
       <div className="sun" aria-hidden="true" />
       <div className="portrait-photo">
-        <img ref={image} src={photo} alt="Nishant Raj, standing outdoors with a backpack" width={900} height={900} loading="eager" decoding="async" draggable={false} />
+        <img ref={image} src={photo} alt="Nishant Raj, standing outdoors with a backpack" width={900} height={900} loading="lazy" decoding="async" draggable={false} />
         <canvas ref={layer} aria-hidden="true" width={GRID} height={GRID} />
       </div>
       <svg className="portrait-pixels" viewBox="0 0 32 32" aria-hidden="true">

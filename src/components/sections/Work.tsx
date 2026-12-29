@@ -1,3 +1,4 @@
+import { ProjectSprite } from '@/components/ProjectSprite';
 import type { ComponentType, CSSProperties } from 'react';
 import { projects, type Project } from '@/data/content';
 import { ActionLink } from '@/components/ActionLink';
@@ -40,7 +41,7 @@ export const Work = ({ project }: { project: Project }) => {
       <header className="case-intro">
         <div>
           <a className="case-index" href="/projects">All projects</a>
-          <h1>{project.name}</h1>
+          <h1><ProjectSprite id={project.id} />{project.name}</h1>
           <p className="lead">{project.lead}</p>
           <Links project={project} />
         </div>

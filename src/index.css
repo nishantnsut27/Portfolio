@@ -7,15 +7,15 @@
 @font-face { font-family: 'Kalam'; src: url('./assets/fonts/kalam-nishant.woff2') format('woff2'); font-display: swap; unicode-range: U+0900-097F; }
 
 :root {
-  --board: #f8f7f2;
-  --signal: #ff4b22;
+  --board: #fff6e9;
+  --signal: #ec4522;
   --paper: #fff;
-  --ink: #201f1d;
-  --soft: #5a5752;
+  --ink: #321a2a;
+  --soft: #644b50;
   --line: #d9d6ce;
-  --accent: #b42f12;
-  --accent-deep: #852509;
-  --wash: #eae7de;
+  --accent: #a52934;
+  --accent-deep: #7b1936;
+  --wash: #ffe2c6;
   --card-radius: 18px;
   --control-radius: 12px;
   --paper-shadow: 0 1px 3px #2b18120f, 0 8px 24px -16px #2b181232;
@@ -263,8 +263,8 @@ main > *, .top { position: relative; z-index: 1; }
 .results { padding: 140px var(--frame) 0; scroll-margin-top: -84px; }
 .placements { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; margin-top: 34px; }
 .placements:has(details[open]) { align-items: start; }
-.result { min-width: 0; padding: clamp(24px,3vw,46px); background: #ebe5f4; border-radius: var(--card-radius); }
-.result + .result { background: #ffdfcb; }
+.result { min-width: 0; padding: clamp(24px,3vw,46px); background: #ffddb4; border-radius: var(--card-radius); }
+.result + .result { background: #f6d0c7; }
 .result h3 { font: 600 27px/1.15 var(--display); letter-spacing: -.02em; }
 .rank { display: flex; gap: 14px; align-items: baseline; margin: 24px 0 14px; }
 .rank strong { font: 650 clamp(66px,6.4vw,96px)/.95 var(--display); letter-spacing: -.055em; }
@@ -288,7 +288,7 @@ main > *, .top { position: relative; z-index: 1; }
 
 /* About */
 .about { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); gap: 64px; padding: 140px var(--frame) 0; scroll-margin-top: -84px; align-items: start; }
-.education { background: #e9ece1; border-radius: var(--card-radius); padding: clamp(22px, 3vw, 42px); }
+.education { background: transparent; border-radius: var(--card-radius); padding: clamp(22px, 3vw, 42px); }
 .education > h3 { font: 400 26px/1.25 Kalam, cursive; margin-bottom: 24px; }
 .about .lead { margin: 26px 0 16px; }
 .about-words > p + p { margin-top: 14px; }

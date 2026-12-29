@@ -1,3 +1,4 @@
+import { DelhiTime } from '@/components/DelhiTime';
 import { Logo } from '@/components/Logo';
 import { Backdrop } from '@/components/Backdrop';
 import { Hero } from '@/components/sections/Hero';
@@ -13,7 +14,7 @@ const App = ({ project }: { project?: Project }) => {
   useRoutes(project?.id);
 
   return (
-    <div className="page">
+    <div className={project ? "page" : "page home"}>
       <Backdrop />
       <a className="skip" href={project ? '#' + project.id : '/projects'}>
         Skip to {project ? project.name : 'the projects'}
@@ -26,6 +27,7 @@ const App = ({ project }: { project?: Project }) => {
           <a href="/about">About</a>
           <a href="/contact">Contact</a>
         </nav>
+        <DelhiTime />
       </header>
       <main>
         {project ? <Work project={project} /> : (

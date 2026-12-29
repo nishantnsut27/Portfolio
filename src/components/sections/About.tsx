@@ -1,3 +1,5 @@
+import { Portrait } from '@/components/Portrait';
+
 const past = [
   {
     when: '2023 – 2027',
@@ -25,10 +27,11 @@ const EducationTimeline = () => (
 
 export const About = () => (
   <section id="about" className="about" tabIndex={-1}>
+    <Portrait />
     <div className="about-words">
       <h2>About me</h2>
       <p className="lead">
-        I study electronics at NSUT Delhi. One of my college projects involved wiring a motion sensor to a camera and getting it to send a photo to a phone.
+        I’m a final-year electronics student at NSUT Delhi. One of my college projects involved wiring a motion sensor to a camera and getting it to send a photo to a phone.
       </p>
       <p>
         These days I spend more time writing software. I built TraceDesk to track down errors across services, and a teammate and I built NSUT Genie
