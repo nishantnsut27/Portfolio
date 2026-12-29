@@ -1,14 +1,14 @@
 /* LeetCode's light profile: white cards, its three difficulty colours, its four greens. */
 .lc {
-  --lc-ink: #262626; --lc-soft: #595959; --lc-fill: #f5f5f5; --lc-rule: #ececec;
+  --lc-ink: var(--ink); --lc-soft: var(--soft); --lc-rule: var(--line);
   container-type: inline-size; width: 100%; color: var(--lc-ink); font-size: 14px; line-height: 1.4;
 }
 .lc-cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
-.lc-card { position: relative; min-width: 0; padding: 16px; background: #fff; border-radius: 8px; box-shadow: 0 1px 2px rgb(0 0 0 / 0.08); }
+.lc-card { position: relative; min-width: 0; padding: 16px; background: var(--paper); border-radius: var(--card-radius); box-shadow: var(--paper-shadow); }
 .lc h3 { font: inherit; letter-spacing: 0; }
 .lc b { font-weight: 600; }
 
-.lc-easy { --lc-arc: #1cbaba; --lc-word: #00757a; }
+.lc-easy { --lc-arc: #1ba571; --lc-word: #076448; }
 .lc-medium { --lc-arc: #ffb700; --lc-word: #8f5b00; }
 .lc-hard { --lc-arc: #f63737; --lc-word: #cc2229; }
 
@@ -27,7 +27,7 @@
 .lc-ring b { font-size: 30px; line-height: 1; }
 .lc-ring span { display: block; margin-top: 4px; }
 .lc-levels { flex: 0 0 116px; display: grid; gap: 8px; }
-.lc-levels div { padding: 8px; background: var(--lc-fill); border-radius: 8px; text-align: center; }
+.lc-levels div { padding-block: 5px; text-align: center; }
 .lc-levels dt { color: var(--lc-word); font-weight: 600; }
 
 /* Contests */
@@ -65,7 +65,7 @@
 .lc-days { position: relative; direction: ltr; min-width: 820px; }
 .lc-days svg { display: block; width: 100%; height: auto; }
 .lc-days rect { stroke: transparent; stroke-width: 2; pointer-events: all; }
-.lc-s0 { fill: #ededed; }
+.lc-s0 { fill: var(--wash); }
 .lc-s1 { fill: #7fe18b; }
 .lc-s2 { fill: #28c244; }
 .lc-s3 { fill: #109932; }
@@ -78,9 +78,16 @@
 .lc-key svg:first-of-type { margin-left: 4px; }
 .lc-key svg:last-of-type { margin-right: 4px; }
 
-.lc-foot { display: flex; flex-wrap: wrap; gap: 0 20px; margin-top: 10px; color: #4b5250; line-height: 44px; }
-.lc-foot a { color: var(--lc-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
-.lc-foot a:hover { text-decoration-thickness: 2px; }
+.lc-foot { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; margin-top: 18px; color: var(--soft); }
+.lc-foot .action { font-size: 15px; }
+
+@container (max-width: 315px) {
+  .lc-tick { font-size: 11px; }
+  .lc-gauge { flex-direction: column; }
+  .lc-ring { flex: none; width: 155px; }
+  .lc-levels { flex: none; width: 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+  .lc-levels div { padding: 8px 2px; font-size: 12px; }
+}
 
 @container (min-width: 560px) {
   .lc-card { padding: 20px; }

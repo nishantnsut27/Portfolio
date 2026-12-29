@@ -1,0 +1,38 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: linear-gradient(116deg, #fffef9, var(--board) 58%, #e7f4ea);
+}
+.backdrop svg {
+  position: absolute;
+  top: -12%;
+  right: -9%;
+  width: clamp(290px, 35vw, 700px);
+  fill: #316543;
+  opacity: .085;
+  filter: blur(14px);
+  transform-origin: 95% 10%;
+}
+.backdrop svg + svg {
+  top: auto;
+  bottom: -15%;
+  right: auto;
+  left: -12%;
+  opacity: .075;
+  transform-origin: center;
+  rotate: 173deg;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .backdrop svg { animation: sway 13s ease-in-out alternate infinite; }
+  .backdrop svg + svg { animation-delay: -8s; animation-duration: 17s; }
+}
+@keyframes sway {
+  from { transform: rotate(-4deg); }
+  55% { transform: rotate(2deg); }
+  to { transform: rotate(-1deg) translateY(3%); }
+}
+@media (forced-colors: active) {
+  .backdrop { display: none; }
+}

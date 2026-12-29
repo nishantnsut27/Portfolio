@@ -21,9 +21,12 @@ const Crowd = ({ total, mark, tag, label }: { total: number; mark: number; tag: 
     el.height = height * scale;
     const c = el.getContext('2d')!;
     c.scale(scale, scale);
+    const palette = getComputedStyle(el);
+    const ahead = palette.getPropertyValue('--ink').trim();
+    const behind = palette.getPropertyValue('--crowd').trim();
     for (let i = 0; i < total; i++) {
       // Whoever finished ahead is dark, everyone behind is pale.
-      c.fillStyle = i + 1 < mark ? '#16191b' : '#b3b9b1';
+      c.fillStyle = i + 1 < mark ? ahead : behind;
       c.fillRect((i % columns) * pitch, Math.floor(i / columns) * pitch, size, size);
     }
   }, [width, height, total, mark, columns, pitch, size]);
@@ -43,7 +46,7 @@ const Crowd = ({ total, mark, tag, label }: { total: number; mark: number; tag: 
 
 export const Results = () => (
   <section id="results" className="results" tabIndex={-1}>
-    <h2>Where I finished in the crowd</h2>
+    <h2>Competition results</h2>
     <div className="result result-full">
       <div>
         <h3>41st out of 4,317 on Kaggle</h3>
@@ -65,7 +68,7 @@ export const Results = () => (
       </div>
       <Crowd total={1500} mark={3} tag="us, 3rd" label="1,500 squares in rows, best first. The third is marked as my team." />
     </div>
-    <h3 className="leet-title">And the daily practice, on LeetCode</h3>
+    <h3 className="leet-title">LeetCode practice</h3>
     <LeetCode />
   </section>
 );

@@ -14,7 +14,8 @@ const plan = (width: number) => {
   const box = small ? 40 : 66;
   const speaker = width - (small ? 66 : 112);
   const cut = router + box + (small ? 18 : (speaker - router - box) * 0.13);
-  const pitch = Math.min(34, (speaker - cut - (small ? 22 : 60)) / FULL);
+  // A resize can briefly leave less room than the two devices occupy.
+  const pitch = Math.max(1, Math.min(34, (speaker - cut - (small ? 22 : 60)) / FULL));
   return { small, router, box, speaker, cut, pitch, bead: pitch * 0.72 };
 };
 
@@ -25,12 +26,12 @@ const Pipe = ({ d, empty }: { d: string; empty?: boolean }) => (
   </>
 );
 
-const NOTE = 'this side only needs the beads';
+const NOTE = 'Each bead holds one second of audio.';
 
 /** A bead is as tall as its second of the song is loud. The mix is loud throughout, so the difference is drawn larger than it is. */
 const tall = (second: number) => Math.round(16 + 28 * Math.min(1, Math.max(0, (loudness(second) - 0.8) / 0.2)));
 
-export const SoundDemo = ({ onTouch, onSignal, beat }: DemoProps) => {
+export const SoundDemo = ({ onSignal, onLevel }: DemoProps) => {
   const [ref, width] = useWidth<HTMLDivElement>();
   const [playing, setPlaying] = useState(false);
   const [online, setOnline] = useState(true);
@@ -54,9 +55,9 @@ export const SoundDemo = ({ onTouch, onSignal, beat }: DemoProps) => {
     () => () => {
       song.current?.close();
       song.current = null;
-      beat.current = 0;
+      onLevel(0);
     },
-    [beat],
+    [onLevel],
   );
 
   useEffect(() => {
@@ -116,7 +117,7 @@ export const SoundDemo = ({ onTouch, onSignal, beat }: DemoProps) => {
       });
 
       const level = on ? (song.current?.level() ?? 0) : 0;
-      beat.current = level;
+      onLevel(level);
       const target = on ? 0.15 + level : 0;
       swing += (target - swing) * 0.3;
       if (!reduced) cone.current?.setAttribute('transform', `translate(${speaker + 34} ${MID}) scale(${(1 + swing * 0.42).toFixed(3)})`);
@@ -134,10 +135,9 @@ export const SoundDemo = ({ onTouch, onSignal, beat }: DemoProps) => {
     };
     frame = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(frame);
-  }, [width, playing, online, reduced, beat]);
+  }, [width, playing, online, reduced, onLevel]);
 
   const toggle = async () => {
-    onTouch();
     if (playing) {
       song.current?.stop();
       setPlaying(false);
@@ -158,11 +158,10 @@ export const SoundDemo = ({ onTouch, onSignal, beat }: DemoProps) => {
   return (
     <div className="sound" onPointerEnter={() => void fetchSong()} onFocus={() => void fetchSong()}>
       <p className="ask">
-        <strong>Press Play, then cut the network.</strong> Every bead is one second of the song, already saved on your device and as tall as that
+          <strong>Start the audio demo, then cut the network.</strong> Every bead is one second of the song, already saved on your device and as tall as that
         second is loud. The music runs on beads, not on the network.
       </p>
       <div className={`sound-board${width ? '' : ' is-unmeasured'}`} ref={ref}>
-        <span className="end end-in" data-wire="in-3" />
         <svg width={width} height={HEIGHT} aria-hidden="true">
           {online ? (
             <Pipe d={`M0 ${MID}H${speaker + 4}`} />
@@ -207,22 +206,20 @@ export const SoundDemo = ({ onTouch, onSignal, beat }: DemoProps) => {
         <span className="pen pen-right" style={{ right: 0, top: 34 }}>
           {small ? 'you hear' : 'what you hear'}
         </span>
-        <span className="end end-out" data-wire="out-3" />
       </div>
       <div className="buttons">
         <button
           type="button"
-          className="btn btn-solid"
+          className="action action-primary"
           onClick={() => void toggle()}
           disabled={!playing && !online && saved === 0}
         >
-          {playing ? 'Stop' : `Play ${SONG.title}`}
+          {playing ? 'Stop audio' : 'Start audio demo'}
         </button>
         <button
           type="button"
-          className="btn"
+          className="action action-secondary"
           onClick={() => {
-            onTouch();
             onSignal({ dryFeed: online });
             setOnline(!online);
           }}
@@ -237,7 +234,7 @@ export const SoundDemo = ({ onTouch, onSignal, beat }: DemoProps) => {
               ? 'Playing. New beads arrive as old ones are used up.'
               : 'Connected.'
             : saved > 0
-              ? `No network${playing ? ', and the song is still playing.' : '. Press Play, it still works.'}`
+              ? `No network${playing ? ', and the song is still playing.' : '. You can still start the demo.'}`
               : 'Out of beads. Reconnect and they fill up again.'}
         </p>
       </div>

@@ -1,49 +1,52 @@
+import { Portrait } from '@/components/Portrait';
+import { ActionLink } from '@/components/ActionLink';
 import { person, projects } from '@/data/content';
-import { WIRES } from '@/lib/wires';
 
-export const Hero = ({ onPoint }: { onPoint: (wire: number | null) => void }) => (
-  <section id="top" className="hero">
+const highlights = ['tracedesk', 'smart-intruder', 'soundrift'];
+const ordered = [
+  ...highlights.flatMap(id => projects.filter(project => project.id === id)),
+  ...projects.filter(project => !highlights.includes(project.id)),
+];
+
+export const Hero = () => (
+  <section id="top" className="hero" tabIndex={-1}>
     <div className="hero-words">
-      <h1>
-        Nishant <br />
-        Raj
-      </h1>
+      <div className="hero-name">
+        <p className="hello">Hi, I’m</p>
+        <h1>Nishant <span>Raj</span></h1>
+      </div>
       <p className="hero-intro">
-        I’m a final-year electronics student at NSUT Delhi who builds full-stack apps and AI tools. I’m looking for an internship. Each wire here runs to something I made.
+        I’m a final-year electronics student at NSUT Delhi. I build full-stack apps and AI tools, and I’m looking for an internship.
       </p>
       <p className="hero-links">
-        <a className="btn btn-solid" href="/contact">
-          Write to me
-        </a>
-        {person.resume && (
-          <a className="link" href={person.resume}>
-            Résumé
-          </a>
-        )}
-        {person.links.slice(0, 2).map((l) => (
-          <a key={l.label} className="link" href={l.href} target="_blank" rel="noreferrer">
-            {l.label}
-          </a>
+        <ActionLink href="/contact" tone="primary">Write to me</ActionLink>
+        {person.resume && <ActionLink href={person.resume}>Résumé</ActionLink>}
+        {person.links.slice(0, 2).map(({ label, href }) => (
+          <ActionLink key={label} href={href} external>{label}</ActionLink>
         ))}
       </p>
       <p className="hero-proof">
-        <a href="/results">41st of 4,317 on Kaggle, and 3rd among 1,500+ teams at the NSUT Hackathon.</a>
+        <a href="/results">
+          I placed <strong>41st out of 4,317</strong> on Kaggle. My team came <strong>3rd</strong> at the NSUT Hackathon.
+        </a>
       </p>
     </div>
-    <span className="gutter" data-wire="gutter" />
-    <nav className="plugs" aria-label="Projects" onPointerLeave={() => onPoint(null)}>
+    <Portrait />
+    <nav id="projects" tabIndex={-1} className="project-index" aria-label="Projects">
+      <h2>Selected work</h2>
       <ol>
-        {projects.map((p, k) => (
-          <li key={p.id}>
-            <a href={`/projects/${p.id}`} onPointerEnter={(e) => e.pointerType === 'mouse' && onPoint(k)} onFocus={() => onPoint(k)} onBlur={() => onPoint(null)}>
-              <span className="plug" data-wire={`plug-${k}`} style={{ color: WIRES[k] }} aria-hidden="true" />
-              <span className="plug-name">{p.name}</span>
-              <span className="plug-short">{p.short}</span>
+        {ordered.map(({ id, name, short, shot }) => (
+          <li key={id}>
+            <a href={`/projects/${id}`}>
+              <img src={shot} width="96" height="60" alt="" decoding="async" />
+              <span>
+                <strong>{name}</strong>
+                <span>{short}</span>
+              </span>
             </a>
           </li>
         ))}
       </ol>
     </nav>
-    <span className="sweep" data-wire="sweep" />
   </section>
 );

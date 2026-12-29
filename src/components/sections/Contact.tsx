@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent, type CSSProperties } from 'react';
 import emailjs from '@emailjs/browser';
 import { person } from '@/data/content';
 import { WIRES } from '@/lib/wires';
@@ -43,7 +43,7 @@ export const Contact = () => {
     <section id="contact" className="contact" tabIndex={-1}>
       <div className="sockets" aria-hidden="true">
         {WIRES.map((colour, k) => (
-          <i key={colour} data-wire={`socket-${k}`} />
+          <i key={colour} style={{ '--cable': colour, '--order': WIRES.length - k - 1 } as CSSProperties} />
         ))}
       </div>
       <div className="contact-in">

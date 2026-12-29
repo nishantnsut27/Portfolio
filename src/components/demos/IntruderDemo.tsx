@@ -30,7 +30,7 @@ const Print = ({ photo, label }: { photo: Photo; label: string }) => {
   return <canvas ref={paper} {...PRINT} role="img" aria-label={label} />;
 };
 
-export const IntruderDemo = ({ onTouch, onSignal }: DemoProps) => {
+export const IntruderDemo = ({ onSignal }: DemoProps) => {
   const [position, setPosition] = useState(START);
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [caught, setCaught] = useState(0);
@@ -385,7 +385,6 @@ export const IntruderDemo = ({ onTouch, onSignal }: DemoProps) => {
   }, []);
 
   const walk = (percent: number) => {
-    onTouch();
     const w = world.current;
     if (w.busy || w.spent) return;
     setRinging(false);
@@ -408,10 +407,9 @@ export const IntruderDemo = ({ onTouch, onSignal }: DemoProps) => {
         <strong>Steal a cookie without being photographed.</strong> Drag to walk. Go slowly under the sensor, because it feels movement.
       </p>
       <div className="room-row">
-        <span className="end end-in" data-wire="in-4" />
         <div className="room">
           <div className="view">
-            <canvas ref={stage} className="kitchen" onPointerDown={onTouch} aria-hidden="true" />
+            <canvas ref={stage} className="kitchen" aria-hidden="true" />
             <div className={`phone${ringing ? ' is-up' : ''}`} aria-hidden="true">
               <p>
                 <b>Smart Intruder</b> now
@@ -440,13 +438,8 @@ export const IntruderDemo = ({ onTouch, onSignal }: DemoProps) => {
               onKeyUp={release}
               onBlur={release}
             />
-            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 1.5a10.5 10.5 0 1 0 10.4 12 3.6 3.6 0 0 1-4.6-3.6 3.8 3.8 0 0 1-4.4-4.6A3.4 3.4 0 0 1 12 1.5Z" fill="#c98a45" />
-              <path d="M7 8h2.6v2.4H7zM6.4 14.4H9v2.4H6.4zM12 12h2.6v2.4H12zM13.4 17.4H16v2.2h-2.6z" fill="#4a2a18" />
-            </svg>
           </div>
         </div>
-        <span className="end end-out" data-wire="out-4" />
       </div>
       <div className="evidence">
         <p role="status">{message}</p>

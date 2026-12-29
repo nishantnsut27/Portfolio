@@ -39,7 +39,7 @@ const cases: Case[] = [
   },
 ];
 
-export const TraceDemo = ({ onTouch, onSignal }: DemoProps) => {
+export const TraceDemo = ({ onSignal }: DemoProps) => {
   const [round, setRound] = useState(0);
   const [probed, setProbed] = useState<number[]>([]);
   const current = cases[round % cases.length];
@@ -49,36 +49,37 @@ export const TraceDemo = ({ onTouch, onSignal }: DemoProps) => {
   useEffect(() => () => window.clearTimeout(repair.current), []);
 
   const probe = (i: number) => {
-    onTouch();
     if (found || probed.includes(i)) return;
     setProbed([...probed, i]);
-    if (i !== current.culprit) return;
+    if (i !== current.culprit) {
+      onSignal({ note: `Checked ${probed.length + 1} of ${current.services.length} services.` });
+      return;
+    }
+    onSignal({ note: 'Found the cause. Retrying the request…' });
     repair.current = window.setTimeout(() => {
       setMended(true);
-      onSignal({ dead: false, sleeves: round + 1, note: 'repaired, and the current is back' });
+      onSignal({ dead: false, sleeves: round + 1, note: 'Request completed after the repair.' });
     }, 1300);
   };
 
   return (
     <div className="trace">
       <p className="ask">
-        <strong>A request just failed.</strong> One of these services caused it. Click them to read their logs.
+        <strong>Which service caused the failure?</strong> Select a service to read its log.
       </p>
       <div className={`trace-line${mended ? ' is-mended' : ''}`}>
-        <span className="end end-in" data-wire="in-0" />
         {current.services.map((service, i) => {
           const open = probed.includes(i);
           const guilty = found && i === current.culprit;
           return (
             <div key={`${round}-${service}`} className={`node${guilty ? ' is-guilty' : ''}${found && i > current.culprit ? ' is-dead' : ''}`}>
-              <button type="button" onClick={() => probe(i)} aria-expanded={open}>
+              <button type="button" onClick={() => probe(i)} aria-expanded={open} aria-disabled={found || open}>
                 {service}
               </button>
               <p className="log">{open ? current.logs[i] : <span aria-hidden="true">?</span>}</p>
             </div>
           );
         })}
-        <span className="end end-out" data-wire="out-0" />
       </div>
       <div className="outcome" aria-live="polite">
         {found && (
@@ -91,13 +92,13 @@ export const TraceDemo = ({ onTouch, onSignal }: DemoProps) => {
             </p>
             <button
               type="button"
-              className="btn"
+              className="action action-secondary"
               onClick={() => {
                 setRound(round + 1);
                 setProbed([]);
                 setMended(false);
                 window.clearTimeout(repair.current);
-                onSignal({ dead: true, note: 'broken again, somewhere new' });
+                onSignal({ dead: true, note: 'New request, different failure.' });
               }}
             >
               Break something else

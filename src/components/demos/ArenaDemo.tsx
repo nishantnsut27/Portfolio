@@ -15,13 +15,14 @@ type Mode = 'series' | 'parallel';
 type Lane = { from: number; cut: number | null };
 
 const ways = [
-  { mode: 'series', label: 'one by one' },
-  { mode: 'parallel', label: 'all at once' },
+  { mode: 'series', label: 'one by one', action: 'One after another' },
+  { mode: 'parallel', label: 'all at once', action: 'All at once' },
 ] as const;
 
 const total = (mode: Mode) => (mode === 'series' ? SERIAL : PARALLEL);
+const finishTime = (state: Lane[]) => Math.max(...state.map((lane, i) => lane.from + lanes[i].ms));
 
-export const ArenaDemo = ({ onTouch, onSignal }: DemoProps) => {
+export const ArenaDemo = ({ onSignal }: DemoProps) => {
   const [mode, setMode] = useState<Mode>('series');
   const [time, setTime] = useState<number | null>(null);
   const [state, setState] = useState<Lane[]>([]);
@@ -46,8 +47,7 @@ export const ArenaDemo = ({ onTouch, onSignal }: DemoProps) => {
   };
 
   const send = (next: Mode) => {
-    onTouch();
-    onSignal({ print: undefined });
+    onSignal({ note: undefined });
     let start = 0;
     setState(
       lanes.map((l) => {
@@ -68,24 +68,26 @@ export const ArenaDemo = ({ onTouch, onSignal }: DemoProps) => {
   const progress = (i: number) => {
     const lane = state[i];
     if (time === null || !lane) return 0;
-    return lane.cut ?? Math.max(0, Math.min(1, (time - lane.from) / lanes[i].ms));
+    if (lane.cut !== null) return lane.cut;
+    if (time >= lane.from + lanes[i].ms) return 1;
+    return Math.max(0, (time - lane.from) / lanes[i].ms);
   };
-  const running = time !== null && time < total(mode);
+  const running = time !== null && state.some((lane, i) => lane.cut === null && progress(i) < 1);
   /** Both ways have been seen, so the clock can hold the two times side by side. */
-  const compared = tried.length === 2 && !running && note !== 'cut';
+  const compared = tried.length === 2 && !running && state.every((lane) => lane.cut === null);
 
   const act = (i: number) => {
-    onTouch();
     if (state[i].cut !== null) {
-      setState(state.map((l, k) => (k === i ? { from: clock.current, cut: null } : l)));
+      const retry = state.map((l, k) => (k === i ? { from: clock.current, cut: null } : l));
+      setState(retry);
       setNote('none');
-      run(Math.max(total(mode), clock.current + lanes[i].ms));
+      run(finishTime(retry));
     } else if (progress(i) < 1) {
       setState(state.map((l, k) => (k === i ? { ...l, cut: progress(i) } : l)));
       setNote('cut');
     } else if (vote === null) {
       setVote(i);
-      onSignal({ print: `${lanes[i].name.toUpperCase()}\u2002${lanes[i].ms} MS\u2002YOUR VOTE` });
+      onSignal({ note: `You voted for ${lanes[i].name} (${lanes[i].ms} ms).` });
     } else if (vote !== i) setNote('refused');
   };
 
@@ -106,18 +108,22 @@ export const ArenaDemo = ({ onTouch, onSignal }: DemoProps) => {
         <p className="ask">
           <strong>“Why can two requests oversell the last item in stock?”</strong> Ask three models, two ways.
         </p>
-        <div className="buttons">
-          <button type="button" className="btn" onClick={() => send('series')} disabled={running}>
-            One after another
-          </button>
-          <button type="button" className="btn" onClick={() => send('parallel')} disabled={running}>
-            All at once
-          </button>
+        <div className="run-actions" role="group" aria-label="Run the prompt">
+          {ways.map((way) => (
+            <button
+              type="button"
+              key={way.mode}
+              className={time !== null && mode === way.mode ? 'action action-primary' : 'action action-secondary'}
+              onClick={() => send(way.mode)}
+              disabled={running}
+            >
+              {way.action}
+            </button>
+          ))}
         </div>
       </div>
 
       <div className="arena-board">
-        <span className="end end-in" data-wire="in-2" />
         <div className="split" aria-hidden="true">
           <svg viewBox="0 0 100 300" preserveAspectRatio="none">
             <path d="M0 150H20Q50 150 50 125V75Q50 50 80 50H100" />
@@ -134,14 +140,16 @@ export const ArenaDemo = ({ onTouch, onSignal }: DemoProps) => {
             return (
               <li key={lane.name} className={cut ? 'is-cut' : undefined}>
                 <p>
-                  <b>{lane.name}</b> {words.slice(0, Math.round(words.length * p)).join(' ')}
-                  {cut && ' …'}
+                  <b>{lane.name}</b>{' '}
+                  <span className="response" data-answer={lane.text}>
+                    <span>{words.slice(0, Math.round(words.length * p)).join(' ')}{cut && ' …'}</span>
+                  </span>
                 </p>
                 <span className="track" aria-hidden="true">
                   <i style={{ transform: `scaleX(${p})` }} />
                 </span>
                 {(p > 0 || cut) && (
-                  <button type="button" className={`vote${vote === i ? ' is-picked' : ''}`} onClick={() => act(i)}>
+                  <button type="button" className={`action vote ${vote === i ? 'action-primary' : 'action-secondary'}`} onClick={() => act(i)}>
                     {label}
                     <span className="sr-only">: {lane.name}</span>
                   </button>
@@ -151,7 +159,7 @@ export const ArenaDemo = ({ onTouch, onSignal }: DemoProps) => {
           })}
         </ol>
         {compared ? (
-          <output className="clock is-pair">
+          <output className="clock is-pair" aria-live="off">
             {ways.map((w) => (
               <span key={w.mode}>
                 {total(w.mode).toLocaleString('en-IN')} <small>ms {w.label}</small>
@@ -159,12 +167,11 @@ export const ArenaDemo = ({ onTouch, onSignal }: DemoProps) => {
             ))}
           </output>
         ) : (
-          <output className="clock">
-            {Math.round(Math.min(time ?? 0, total(mode))).toLocaleString('en-IN')}
+          <output className="clock" aria-live="off">
+            {Math.round(time ?? 0).toLocaleString('en-IN')}
             <small>ms</small>
           </output>
         )}
-        <span className="end end-out" data-wire="out-2" />
       </div>
       <p className="aside" aria-live="polite">
         {message}

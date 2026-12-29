@@ -1,0 +1,138 @@
+.project-details {
+  display: grid;
+  gap: 12px;
+  margin: 24px 0;
+}
+
+.paper-note {
+  --margin: 23px;
+  --line-height: 30px;
+  --sheet: #fffdf5;
+  position: relative;
+  background:
+    linear-gradient(90deg, transparent var(--margin), #df665b55 var(--margin) calc(var(--margin) + 1px), transparent 0),
+    var(--sheet);
+  border: 1px solid #a9a18545;
+  border-radius: 6px 11px 11px 6px;
+  box-shadow: 0 1px 1px #33230d0a, 0 4px 10px -7px #30241944;
+  transition: border-color .18s, box-shadow .18s;
+}
+
+.paper-note summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 14px 13px calc(var(--margin) + 15px);
+  font-size: 17px;
+  font-weight: 620;
+  line-height: 1.35;
+  cursor: pointer;
+  list-style: none;
+  border-radius: inherit;
+}
+.paper-note summary::-webkit-details-marker { display: none; }
+.paper-note summary::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--margin) / 2 - 3px);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--board);
+  box-shadow: inset 0 1px 2px #30241935;
+}
+.paper-note .expand {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #3024190e;
+  transition: background-color .18s, color .18s;
+}
+.paper-note .expand::before, .paper-note .expand::after {
+  content: '';
+  grid-area: 1 / 1;
+  width: 13px;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+}
+.paper-note .expand::after { transform: rotate(90deg); transition: transform .18s; }
+.paper-note[open] .expand::after { transform: rotate(0deg); }
+.paper-note[open] .expand { color: white; background: var(--accent, var(--pen)); }
+.paper-note[open] { box-shadow: 0 1px 1px #33230d12, 0 10px 20px -15px #30241966; }
+
+.paper-body {
+  position: relative;
+  margin: 0 24px 21px calc(var(--margin) + 15px);
+}
+.paper-body::before {
+  content: '';
+  position: absolute;
+  inset: 0 -24px 0 calc(-15px - var(--margin));
+  background: linear-gradient(transparent 76%, #44836038 76% calc(76% + 1px), transparent 0) 0 0 / 100% var(--line-height);
+  pointer-events: none;
+}
+.paper-note .paper-body p {
+  padding: 0;
+  font: 400 19px/var(--line-height) 'Kalam', cursive;
+  color: var(--pen);
+  overflow-wrap: anywhere;
+}
+.ink-pen {
+  display: none;
+  position: absolute;
+  left: 0;
+  bottom: 100%;
+  width: 56px;
+  height: 56px;
+  transform-origin: left bottom;
+  pointer-events: none;
+  filter: drop-shadow(2px 3px 1px #301b112b);
+}
+/* SVG Repo, CC0. Keep the feather and nib, mask out its pre-drawn ink line.
+   https://www.svgrepo.com/svg/128293/quill-drawing-a-line */
+.ink-pen::before {
+  content: '';
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform: translateX(-4.15%);
+  clip-path: polygon(0 0, 100% 0, 100% 71%, 70% 71%, 44% 88%, 11% 96%, 7% 97%, 5% 100%, 0 100%);
+  background: linear-gradient(45deg, #392316 0 5%, #bb7726 8% 13%, #193529 16%, #185a40 53%, #8c5b26 85%, #ecab49);
+  -webkit-mask: url('../assets/quill.svg') center / contain no-repeat;
+  mask: url('../assets/quill.svg') center / contain no-repeat;
+}
+.show-note {
+  display: none;
+  position: absolute;
+  right: -10px;
+  bottom: -29px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--pen);
+  background: var(--sheet);
+}
+.paper-note[data-writing] .ink-pen { display: block; }
+.paper-note[data-writing] .show-note { display: flex; }
+.paper-note[open] .paper-body { margin-bottom: 34px; }
+@media (hover: hover) {
+  .paper-note:hover { border-color: #86795488; box-shadow: 0 4px 14px -6px #30241942; }
+  .paper-note:not([open]) summary:hover .expand { background: var(--ink); color: white; }
+  .show-note:hover { color: var(--ink); background: #f2ebdb; }
+}
+@media (max-width: 535px) {
+  .paper-note { --margin: 17px; --line-height: 27px; }
+  .paper-note summary { font-size: 16px; padding-right: 10px; }
+  .paper-note .paper-body p { font-size: 17px; }
+  .ink-pen { width: 42px; height: 42px; }
+}
+@media (forced-colors: active) {
+  .paper-note { border-color: ButtonText; }
+  .paper-note .expand::before, .paper-note .expand::after { background: ButtonText; forced-color-adjust: none; }
+}

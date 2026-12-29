@@ -1,41 +1,42 @@
-import { Portrait } from '@/components/Portrait';
 
 const past = [
   {
-    when: '2023 to 2027',
+    when: '2023 – 2027',
     what: 'B.Tech in Electronics and Communication, NSUT Delhi',
     note: 'Also public relations lead for Moksha, the annual festival.',
   },
   {
-    when: '2015 to 2022',
+    when: '2015 – 2022',
     what: 'Jawahar Navodaya Vidyalaya, Jaffarpur Kalan',
     note: 'A government boarding school you enter through a national exam. I was there from class 6 to 12.',
   },
 ];
 
+const EducationTimeline = () => (
+  <ol className="past" aria-label="Education">
+    {past.map(({ when, what, note }) => (
+      <li key={what}>
+        <p className="when">{when}</p>
+        <h3>{what}</h3>
+        <p>{note}</p>
+      </li>
+    ))}
+  </ol>
+);
+
 export const About = () => (
   <section id="about" className="about" tabIndex={-1}>
-    <div className="about-photo">
-      <Portrait />
-    </div>
     <div className="about-words">
-      <h2>I study circuits and ship software</h2>
+      <h2>About me</h2>
       <p className="lead">
-        Electronics teaches you to ask where a signal went. I ask the same thing of code: who sent this, what changed it, and where did it stop?
+        I study electronics at NSUT Delhi. One of my college projects involved wiring a motion sensor to a camera and getting it to send a photo to a phone.
       </p>
       <p>
-        That question runs through most of what I build. I’m looking for internships and freelance work in full-stack or applied AI, where I can own a
-        feature from the database to the button.
+        These days I spend more time writing software. I built TraceDesk to track down errors across services, and a teammate and I built NSUT Genie
+        to keep our timetables and campus notices in one place.
       </p>
-      <ol className="past">
-        {past.map((p) => (
-          <li key={p.what}>
-            <h3>{p.what}</h3>
-            <p className="when">{p.when}</p>
-            <p>{p.note}</p>
-          </li>
-        ))}
-      </ol>
+      <p>I’m looking for internships and freelance work in full-stack development or applied AI.</p>
     </div>
+    <EducationTimeline />
   </section>
 );

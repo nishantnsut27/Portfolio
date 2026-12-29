@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import type { KeyboardEvent, PointerEvent } from 'react';
 import json from '@/data/leetcode.json';
+import { ActionLink } from '@/components/ActionLink';
 import './leetcode.css';
 
 type Level = 'easy' | 'medium' | 'hard';
@@ -27,7 +28,7 @@ const short = (ms: number) => date(ms, { month: 'short', day: 'numeric', year: '
 /* Solved */
 const levels: { id: Level; label: string }[] = [
   { id: 'easy', label: 'Easy' },
-  { id: 'medium', label: 'Med.' },
+  { id: 'medium', label: 'Medium' },
   { id: 'hard', label: 'Hard' },
 ];
 // Degrees. The ring opens at the bottom and each arc is as long as its share of all problems.
@@ -373,9 +374,9 @@ export const LeetCode = () => (
     </div>
     <p className="lc-foot">
       Updated {date(Date.parse(data.updated), { day: 'numeric', month: 'long', year: 'numeric' }, 'en-GB')}
-      <a href={PROFILE} target="_blank" rel="noreferrer">
+      <ActionLink href={PROFILE} external>
         See the live profile on LeetCode
-      </a>
+      </ActionLink>
     </p>
   </div>
 );
