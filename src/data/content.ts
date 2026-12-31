@@ -10,8 +10,8 @@ export const person = {
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/nishant-raj-nsut27/' },
     { label: 'LeetCode', href: 'https://leetcode.com/u/yourNishantRaj/' },
     { label: 'Kaggle', href: 'https://www.kaggle.com/nishant30488' },
-    { label: 'X', href: 'https://x.com/nishant30488' },
-    { label: 'Instagram', href: 'https://instagram.com/nishant.ofii' },
+    { label: 'X', href: 'https://x.com/cvinreview' },
+    { label: 'Instagram', href: 'https://instagram.com/yournishantraj' },
   ],
 };
 
