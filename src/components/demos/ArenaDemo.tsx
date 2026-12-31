@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useReducedMotion } from '@/lib/hooks';
 import type { DemoProps } from '@/lib/wires';
 
 const lanes = [
@@ -21,14 +22,16 @@ const ways = [
 
 const total = (mode: Mode) => (mode === 'series' ? SERIAL : PARALLEL);
 const finishTime = (state: Lane[]) => Math.max(...state.map((lane, i) => lane.from + lanes[i].ms));
+const lastConnected = (state: Lane[]) => Math.max(...state.map((lane, i) => lane.cut === null ? lane.from + lanes[i].ms : 0));
 
 export const ArenaDemo = ({ onSignal }: DemoProps) => {
   const [mode, setMode] = useState<Mode>('series');
   const [time, setTime] = useState<number | null>(null);
   const [state, setState] = useState<Lane[]>([]);
   const [vote, setVote] = useState<number | null>(null);
-  const [note, setNote] = useState<'none' | 'cut' | 'refused'>('none');
   const [tried, setTried] = useState<Mode[]>([]);
+  const [interrupted, setInterrupted] = useState(false);
+  const reduced = useReducedMotion();
   const frame = useRef(0);
   const clock = useRef(0);
 
@@ -47,7 +50,8 @@ export const ArenaDemo = ({ onSignal }: DemoProps) => {
   };
 
   const send = (next: Mode) => {
-    onSignal({ note: undefined });
+    setInterrupted(false);
+    onSignal({ note: next === 'series' ? 'Each model waits for the previous answer.' : 'All three models start together.' });
     let start = 0;
     setState(
       lanes.map((l) => {
@@ -58,8 +62,6 @@ export const ArenaDemo = ({ onSignal }: DemoProps) => {
     );
     setMode(next);
     setVote(null);
-    setNote('none');
-    setTried((t) => (t.includes(next) ? t : [...t, next]));
     clock.current = 0;
     setTime(0);
     run(total(next));
@@ -72,43 +74,64 @@ export const ArenaDemo = ({ onSignal }: DemoProps) => {
     if (time >= lane.from + lanes[i].ms) return 1;
     return Math.max(0, (time - lane.from) / lanes[i].ms);
   };
-  const running = time !== null && state.some((lane, i) => lane.cut === null && progress(i) < 1);
-  /** Both ways have been seen, so the clock can hold the two times side by side. */
-  const compared = tried.length === 2 && !running && state.every((lane) => lane.cut === null);
+  const disconnected = state.some(lane => lane.cut !== null);
+  const running = time !== null && !(mode === 'series' && disconnected) && time < lastConnected(state);
+  const finished = time !== null && !running && !disconnected;
+  const complete = finished && !interrupted;
+  const compared = complete && tried.length === ways.length;
+  useEffect(() => {
+    if (!complete) return;
+    if (!tried.includes(mode)) setTried([...tried, mode]);
+    if (vote === null) onSignal({ note: compared
+      ? 'Parallel requests saved ' + (SERIAL - PARALLEL) + ' ms in this race.'
+      : 'Try the other mode to compare both times.' });
+  }, [complete, compared, mode, tried, vote, onSignal]);
 
-  const act = (i: number) => {
+  const toggleConnection = (i: number) => {
     if (state[i].cut !== null) {
-      const retry = state.map((l, k) => (k === i ? { from: clock.current, cut: null } : l));
+      let from = clock.current;
+      const retry = state.map((lane, k) => {
+        if (k < i || (k > i && mode === 'parallel')) return lane;
+        const next = { from, cut: null };
+        from += lanes[k].ms;
+        return next;
+      });
       setState(retry);
-      setNote('none');
-      run(finishTime(retry));
+      run(lastConnected(retry));
     } else if (progress(i) < 1) {
-      setState(state.map((l, k) => (k === i ? { ...l, cut: progress(i) } : l)));
-      setNote('cut');
-    } else if (vote === null) {
-      setVote(i);
-      onSignal({ note: `You voted for ${lanes[i].name} (${lanes[i].ms} ms).` });
-    } else if (vote !== i) setNote('refused');
+      const next = state.map((l, k) => (k === i ? { ...l, cut: progress(i) } : l));
+      setState(next);
+      cancelAnimationFrame(frame.current);
+      if (mode === 'parallel' && lastConnected(next) > clock.current) run(lastConnected(next));
+      setInterrupted(true);
+      onSignal({ note: 'Interrupted runs don’t count toward the comparison.' });
+    }
   };
 
-  const message =
-    note === 'refused'
-      ? 'Nice try. One vote per prompt, and the database is the one saying no.'
-      : note === 'cut'
-        ? 'You unplugged one. The others carry on, and only that answer needs a retry.'
-        : running
-          ? 'Unplug one while it is still answering and see what happens to the rest.'
-          : tried.length === 2
-            ? 'All at once takes only as long as the slowest model. Both times are medians from the repository’s benchmark, shown slowed down.'
-            : 'Slowed down so you can see it. Answers A and B are cut down from the project’s sample battle. C is my stand-in, because in the sample it never finishes.';
+  const castVote = (i: number) => {
+    if (!finished || vote !== null) return;
+    setVote(i);
+    onSignal({ note: 'You voted for ' + lanes[i].name + '. Start another run to vote again.' });
+  };
+
+  const message = disconnected ? mode === 'series'
+    ? 'The queue is paused. Retry the disconnected model to continue.'
+    : 'Retry each disconnected model. The other replies are kept.'
+    : running ? mode === 'series'
+      ? 'Unplug the active model to pause the queue.'
+      : 'Unplug a model mid-answer to see how the other replies continue.'
+    : interrupted ? 'Run again without interruptions to record a time.'
+    : compared ? 'The parallel run finished in the time it took Model C to reply.'
+    : null;
 
   return (
     <div className="arena">
       <div className="arena-top">
-        <p className="ask">
-          <strong>“Why can two requests oversell the last item in stock?”</strong> Ask three models, two ways.
-        </p>
-        <div className="run-actions" role="group" aria-label="Run the prompt">
+        <div>
+          <p className="ask"><strong>“Why can two requests oversell the last item in stock?”</strong></p>
+          <p className="race-speed">Simulated replies · Playback slowed {SLOWDOWN}×</p>
+        </div>
+        <div className="buttons run-actions" role="group" aria-label="Run the prompt">
           {ways.map((way) => (
             <button
               type="button"
@@ -124,34 +147,26 @@ export const ArenaDemo = ({ onSignal }: DemoProps) => {
       </div>
 
       <div className="arena-board">
-        <div className="split" aria-hidden="true">
-          <svg viewBox="0 0 100 300" preserveAspectRatio="none">
-            <path d="M0 150H20Q50 150 50 125V75Q50 50 80 50H100" />
-            <path d="M0 150H100" />
-            <path d="M0 150H20Q50 150 50 175V225Q50 250 80 250H100" />
-          </svg>
-        </div>
         <ol className="lanes">
           {lanes.map((lane, i) => {
             const p = progress(i);
             const cut = state[i]?.cut != null;
             const words = lane.text.split(' ');
-            const label = cut ? 'Retry' : p < 1 ? 'Unplug' : vote === i ? 'Voted' : 'Vote';
             return (
               <li key={lane.name} className={cut ? 'is-cut' : undefined}>
                 <p>
-                  <b>{lane.name}</b>{' '}
+                  <b>{lane.name} <small>{cut ? "Disconnected" : p === 1 ? lane.ms + " ms" : p > 0 ? "Writing" : time !== null ? "Queued" : ""}</small></b>{' '}
                   <span className="response" data-answer={lane.text}>
-                    <span>{words.slice(0, Math.round(words.length * p)).join(' ')}{cut && ' …'}</span>
+                    <span>{time === null ? 'Ready' : reduced && p < 1 ? '' : words.slice(0, Math.round(words.length * p)).join(' ')}{cut && ' …'}</span>
                   </span>
                 </p>
                 <span className="track" aria-hidden="true">
-                  <i style={{ transform: `scaleX(${p})` }} />
+                  <i style={{ transform: `scaleX(${reduced && p < 1 ? 0 : p})` }} />
                 </span>
-                {(p > 0 || cut) && (
-                  <button type="button" className={`action vote ${vote === i ? 'action-primary' : 'action-secondary'}`} onClick={() => act(i)}>
-                    {label}
-                    <span className="sr-only">: {lane.name}</span>
+                {(cut || (p > 0 && p < 1)) && (
+                  <button type="button" className="action lane-control action-secondary" onClick={() => toggleConnection(i)}>
+                    {cut ? 'Retry' : 'Unplug'}
+                    <span className="sr-only"> {lane.name}</span>
                   </button>
                 )}
               </li>
@@ -163,19 +178,47 @@ export const ArenaDemo = ({ onSignal }: DemoProps) => {
             {ways.map((w) => (
               <span key={w.mode}>
                 {total(w.mode).toLocaleString('en-IN')} <small>ms {w.label}</small>
+                <i style={{ width: (total(w.mode) / SERIAL * 100) + "%" }} />
               </span>
             ))}
           </output>
         ) : (
           <output className="clock" aria-live="off">
-            {Math.round(time ?? 0).toLocaleString('en-IN')}
-            <small>ms</small>
+            <small>{time === null ? 'Elapsed time' : mode === 'series' ? 'One by one' : 'All at once'}</small>
+            <span>{Math.round(time ?? 0).toLocaleString('en-IN')} <small>ms</small></span>
+            <span className="race-timing" aria-hidden="true">
+              {lanes.map((lane, i) => {
+                const start = state[i]?.from ?? lanes.slice(0, i).reduce((sum, l) => sum + l.ms, 0);
+                const duration = state.length ? finishTime(state) : SERIAL;
+                return (
+                  <span key={lane.name}>
+                    {lane.name.slice(-1)}
+                    <span>
+                      <i style={{ left: start / duration * 100 + '%', width: lane.ms / duration * 100 + '%' }}>
+                        <i style={{ transform: 'scaleX(' + (reduced && progress(i) < 1 ? 0 : progress(i)) + ')' }} />
+                      </i>
+                    </span>
+                  </span>
+                );
+              })}
+            </span>
           </output>
         )}
       </div>
-      <p className="aside" aria-live="polite">
-        {message}
-      </p>
+      {message && <p className="aside" role="status">{message}</p>}
+      {finished && (
+        <fieldset className="ballot">
+          <legend>Which answer explained it best?</legend>
+          <div className="demo-options">
+            {lanes.map((lane, i) => (
+              <button type="button" key={lane.name} aria-pressed={vote === i} disabled={vote !== null}
+                onClick={() => castVote(i)} aria-label={'Vote for ' + lane.name}>
+                {lane.name}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+      )}
     </div>
   );
 };

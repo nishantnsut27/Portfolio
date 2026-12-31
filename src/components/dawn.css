@@ -18,12 +18,11 @@
 .is-waiting svg { fill: #b4c0ca; }
 .is-waiting circle { fill: #eef2f0; }
 
-.dawn-ground { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 30px; padding: 10px var(--edge) 20px; font-size: 16px; }
+.dawn-ground { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 30px; padding: 4px var(--edge) 8px; font-size: 16px; }
 .dawn-ground p { margin-right: auto; }
 .dawn-ground button:disabled { visibility: hidden; }
 .hindi { font: 400 26px/1 'Kalam', sans-serif; margin-right: 8px; color: #f2bd1d; }
 
 @media (max-width: 899px) {
   .dawn { --edge: 20px; margin-top: -36px; }
-  .dawn-ground p { flex-basis: 100%; }
 }

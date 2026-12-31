@@ -14,7 +14,7 @@ const App = ({ project }: { project?: Project }) => {
   useRoutes(project?.id);
 
   return (
-    <div className={project ? "page" : "page home"}>
+    <div id="page-top" className={project ? "page" : "page home"}>
       <Backdrop />
       <a className="skip" href={project ? '#' + project.id : '/projects'}>
         Skip to {project ? project.name : 'the projects'}

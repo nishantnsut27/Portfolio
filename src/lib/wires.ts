@@ -1,4 +1,4 @@
-export const WIRES = ['#7b4a2b', '#d5362c', '#ee7a1f', '#f2bd1d', '#2f9a5a', '#bc4072', '#7c4fa6'];
+export const WIRES = ['#7b4a2b', '#d5362c', '#ee7a1f', '#f2bd1d', '#2f9a5a', '#2c62c0', '#7c4fa6'];
 
 /** Live reading and caption for the small diagram under a demo. */
 export type Signal = {

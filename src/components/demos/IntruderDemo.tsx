@@ -12,6 +12,12 @@ const LIMIT = 185; // units a second the sensor lets pass, a slow walk
 const TOP = 720; // and a sprint
 const START = 0;
 const TOUR = 3.2;
+// Slow the alert down so visitors can follow each event in the scene.
+const CAPTURE_AT = 0.45;
+const NOTIFY_AT = 1.1;
+const FREEZE = 1.65;
+const stages = ['Sensor', 'Camera', 'Phone'] as const;
+type AlertStage = (typeof stages)[number] | 'Idle';
 
 const toRoom = (percent: number) => DOOR + ((COUNTER - DOOR) * percent) / 100;
 const toPercent = (x: number) => ((x - DOOR) / (COUNTER - DOOR)) * 100;
@@ -19,7 +25,7 @@ const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
 const PRINT = { width: 348, height: 261 };
 
-type Photo = { id: number; shot: HTMLCanvasElement };
+type Photo = { id: number; shot: HTMLCanvasElement; triggeredAlarm: boolean };
 
 /** Copies a photo out of memory. Nothing is encoded, so the shutter never holds up the page. */
 const Print = ({ photo, label }: { photo: Photo; label: string }) => {
@@ -31,17 +37,19 @@ const Print = ({ photo, label }: { photo: Photo; label: string }) => {
 };
 
 export const IntruderDemo = ({ onSignal }: DemoProps) => {
+  const [sneak, setSneak] = useState(false);
   const [position, setPosition] = useState(START);
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [caught, setCaught] = useState(0);
+  const [returning, setReturning] = useState(false);
   const [escaped, setEscaped] = useState(false);
-  /** The phone is up, showing the photo that just came in. */
-  const [ringing, setRinging] = useState(false);
+  const [alert, setAlert] = useState<AlertStage>('Idle');
   const stage = useRef<HTMLCanvasElement>(null);
   const trace = useRef<HTMLCanvasElement>(null);
   const reduced = useReducedMotion();
   const world = useRef({
     goal: DOOR,
+    cap: TOP,
     /** Frozen in the flash, or running for the door. */
     busy: false,
     /** A key or the slider is being held. */
@@ -82,11 +90,12 @@ export const IntruderDemo = ({ onSignal }: DemoProps) => {
     let stunned = 0; // seconds left frozen in the light
     let fleeing = false;
     let count = 0;
+    let photoId = 0;
+    let quietCapture = false;
     let home = false; // reached the jar on this trip
     let time = 0;
     let camera = 0;
     let tour = 0; // seconds left of the opening look around, on screens too narrow for the whole room
-    let shutter = false;
     let raf = 0;
     let last = 0;
     let seen = false;
@@ -230,39 +239,45 @@ export const IntruderDemo = ({ onSignal }: DemoProps) => {
       line.stroke();
     };
 
-    /** The photo is cut from the scene as the camera saw it, flash and all. */
+    /** Capture the current pose in the simulated camera. */
     const lifted = document.createElement('canvas');
-    const photograph = () => {
+    const photograph = (triggeredAlarm: boolean) => {
       const shot = Object.assign(document.createElement('canvas'), PRINT);
       lifted.width = Math.round(340 * scale);
       lifted.height = Math.round(ROOM.height * scale);
-      scene(lifted.getContext('2d')!, 1, clamp(x - 170, 0, ROOM.width - 340));
+      scene(lifted.getContext('2d')!, triggeredAlarm ? 1 : 0.35, clamp(x - 170, 0, ROOM.width - 340));
       shot.getContext('2d')!.drawImage(lifted, 0, 132 * scale, 340 * scale, 255 * scale, 0, 0, PRINT.width, PRINT.height);
-      const id = count;
-      setPhotos((all) => [{ id, shot }, ...all].slice(0, 3));
-      setRinging(true);
+      const id = ++photoId;
+      setPhotos((all) => [{ id, shot, triggeredAlarm }, ...all].slice(0, 3));
+      if (triggeredAlarm) setAlert('Camera');
     };
 
     const alarm = () => {
       count += 1;
       shock = 1;
-      flash = 1;
-      stunned = 1.15;
+      stunned = FREEZE;
+      setAlert('Sensor');
       speed = 0;
-      shutter = true;
       held = false;
       w.busy = true;
+      setReturning(true);
       w.spent = w.down;
       setCaught(count);
       setEscaped(false);
-      live.current.onSignal({ pulses: count, note: 'each bump is an alarm' });
+      live.current.onSignal({ pulses: count, note: undefined });
     };
 
     const step = (dt: number) => {
       time += dt;
       if (stunned > 0) {
+        const elapsed = FREEZE - stunned;
         stunned -= dt;
         flash = Math.max(0, flash - dt / 0.75);
+        if (elapsed < CAPTURE_AT && FREEZE - stunned >= CAPTURE_AT) {
+          flash = live.current.reduced ? 0 : 1;
+          photograph(true);
+        }
+        if (elapsed < NOTIFY_AT && FREEZE - stunned >= NOTIFY_AT) setAlert('Phone');
         if (stunned <= 0) {
           // Straight back out of the door, and the walk starts over.
           fleeing = true;
@@ -272,7 +287,8 @@ export const IntruderDemo = ({ onSignal }: DemoProps) => {
       } else {
         shock = Math.max(0, shock - dt * 4);
         flash = Math.max(0, flash - dt / 0.75);
-        const want = clamp((w.goal - x) * 7, -TOP, TOP);
+        const cap = fleeing ? TOP : w.cap;
+        const want = clamp((w.goal - x) * 7, -cap, cap);
         speed += clamp(want - speed, -2600 * dt, 2600 * dt);
         if (Math.abs(w.goal - x) < 0.6 && Math.abs(speed) < 14) {
           speed = 0;
@@ -286,22 +302,34 @@ export const IntruderDemo = ({ onSignal }: DemoProps) => {
         if (fleeing && x < DOOR + 4) {
           fleeing = false;
           w.busy = false;
+          setReturning(false);
         }
         if (!speed && x < DOOR + 4) facing = 1; // at the door he always looks in
       }
       const inside = x > ZONE[0] && x < ZONE[1] && !fleeing && stunned <= 0;
       felt += ((inside ? Math.abs(speed) : 0) - felt) * (1 - Math.exp(-dt * 14));
-      if (inside && felt > LIMIT) alarm();
-      history[ink] = Math.max(0, (stunned > 0.9 ? LIMIT * 1.25 : felt) + Math.sin(time * 31) * 2.4 + Math.sin(time * 17) * 2);
+      if (!inside) quietCapture = false;
+      if (inside && felt > LIMIT) {
+        alarm();
+      } else if (inside && w.cap < TOP && !quietCapture && felt >= LIMIT * 0.45) {
+        quietCapture = true;
+        photograph(false);
+        live.current.onSignal({ note: 'Tiptoe photo captured. Alarm stayed off.' });
+      }
+      history[ink] = Math.max(0, (stunned > FREEZE - 0.25 ? LIMIT * 1.25 : felt) + Math.sin(time * 31) * 2.4 + Math.sin(time * 17) * 2);
       ink = (ink + 1) % history.length;
 
       const arrived = x > COUNTER - 3 && Math.abs(speed) < 30;
       if (arrived && !home) {
         home = true;
         setEscaped(true);
-        live.current.onSignal({ pulses: 0, note: count ? 'flat line, nobody saw you this time' : 'flat line, you were never here' });
+        live.current.onSignal({ pulses: 0, note: 'You reached the cookies below the alarm threshold.' });
       }
-      if (!arrived && x < COUNTER - 60) home = false;
+      if (home && !arrived && x < COUNTER - 60) {
+        home = false;
+        setEscaped(false);
+        live.current.onSignal({ note: "Walking back through the sensor zone." });
+      }
       treat = arrived ? Math.min(2, treat + dt * 1.1) : Math.max(0, treat - dt * 4);
       if (arrived) facing = 1;
 
@@ -312,17 +340,12 @@ export const IntruderDemo = ({ onSignal }: DemoProps) => {
     };
 
     const frame = (now: number) => {
-      const dt = Math.min(0.04, (now - last) / 1000);
+      const dt = clamp((now - last) / 1000, 0, 0.04);
       last = now;
-      // The photo waits a frame, so the flash itself is never late.
-      if (shutter && flash < 1) {
-        shutter = false;
-        photograph();
-      }
       step(dt);
       draw();
       // With reduced motion the room only moves when the visitor does.
-      const quiet = live.current.reduced && !speed && stunned <= 0 && !flash && !shock && (treat === 0 || treat === 2) && felt < 1;
+      const quiet = live.current.reduced && x === w.goal && !speed && stunned <= 0 && !flash && !shock && (treat === 0 || treat === 2) && felt < 1;
       raf = seen && !quiet ? requestAnimationFrame(frame) : 0;
     };
     w.wake = () => {
@@ -355,7 +378,7 @@ export const IntruderDemo = ({ onSignal }: DemoProps) => {
     const follow = (e: PointerEvent) => {
       if (!held || w.busy) return;
       tour = 0;
-      setRinging(false);
+      setAlert('Idle');
       const box = canvas.getBoundingClientRect();
       const to = camera + ((e.clientX - box.left) / box.width) * view;
       w.goal = clamp(to, DOOR, COUNTER);
@@ -363,6 +386,7 @@ export const IntruderDemo = ({ onSignal }: DemoProps) => {
       w.wake();
     };
     const grab = (e: PointerEvent) => {
+      if (w.busy || !e.isPrimary) return;
       held = true;
       canvas.setPointerCapture(e.pointerId);
       follow(e);
@@ -387,7 +411,7 @@ export const IntruderDemo = ({ onSignal }: DemoProps) => {
   const walk = (percent: number) => {
     const w = world.current;
     if (w.busy || w.spent) return;
-    setRinging(false);
+    setAlert('Idle');
     setPosition(percent);
     w.goal = toRoom(percent);
     w.wake();
@@ -395,31 +419,41 @@ export const IntruderDemo = ({ onSignal }: DemoProps) => {
   const press = () => Object.assign(world.current, { down: true, spent: false });
   const release = () => Object.assign(world.current, { down: false, spent: false });
 
-  const message = escaped
-    ? 'You made it, and the cookie is yours. The sensor looks for heat that moves, so someone slow enough can slip under it. That is this build’s real blind spot.'
-    : caught
-      ? `Caught on camera${caught > 1 ? ` ${caught} times` : ''}. Try again, and keep the green line under the dashes.`
-      : 'The cookies are on the counter. The sensor hangs from the ceiling and watches the shaded stretch.';
+  const alarmPhoto = photos.find(photo => photo.triggeredAlarm);
+  const message = alert === 'Sensor' ? 'Motion crossed the alarm threshold.'
+    : alert === 'Camera' ? 'The camera captured a photo.'
+    : alert === 'Phone' ? 'Caught on camera' + (caught > 1 ? ' ' + caught + ' times' : '') + '. The photo reached your phone.' +
+      (returning ? ' Returning to the door…' : ' Try crossing again.')
+    : escaped ? 'Cookie secured! The motion stayed below the alarm threshold.'
+    : 'Keep the green line below the alarm threshold as you cross the shaded zone.';
 
   return (
     <div className="intruder">
-      <p className="ask">
-        <strong>Steal a cookie without being photographed.</strong> Drag to walk. Go slowly under the sensor, because it feels movement.
-      </p>
+      <div className="demo-row">
+        <p className="ask">Use the slider or drag to reach the cookies. Tiptoe takes a quiet snapshot. Running past the threshold sends a phone alert.</p>
+        <div className="demo-options" role="group" aria-label="Walking speed">
+          {['Run', 'Tiptoe'].map((label, i) => (
+            <button type="button" key={label} aria-pressed={sneak === Boolean(i)} onClick={() => {
+              world.current.cap = i ? LIMIT * 0.8 : TOP;
+              setSneak(Boolean(i));
+            }}>{label}</button>
+          ))}
+        </div>
+      </div>
       <div className="room-row">
         <div className="room">
           <div className="view">
             <canvas ref={stage} className="kitchen" aria-hidden="true" />
-            <div className={`phone${ringing ? ' is-up' : ''}`} aria-hidden="true">
+            <div className={`phone${alert === 'Phone' ? ' is-up' : ''}`} aria-hidden="true">
               <p>
                 <b>Smart Intruder</b> now
               </p>
               <p>Intruder detected!</p>
-              {photos[0] && <Print key={photos[0].id} photo={photos[0]} label="" />}
+              {alarmPhoto && <Print key={alarmPhoto.id} photo={alarmPhoto} label="" />}
             </div>
           </div>
           <div className="feel" aria-hidden="true">
-            <p>what the sensor feels</p>
+            <div className="sensor-key"><span>Threshold</span><span>Motion</span></div>
             <canvas ref={trace} />
           </div>
           <div className="path">
@@ -429,6 +463,7 @@ export const IntruderDemo = ({ onSignal }: DemoProps) => {
               max={100}
               step={0.5}
               value={position}
+              disabled={returning}
               aria-label="Walk across the kitchen"
               onChange={(e) => walk(Number(e.target.value))}
               onPointerDown={press}
@@ -441,12 +476,21 @@ export const IntruderDemo = ({ onSignal }: DemoProps) => {
           </div>
         </div>
       </div>
+      <ol className="alert-path" aria-label="Alert sequence">
+        {stages.map((name, i) => (
+          <li key={name} aria-current={name === alert ? 'step' : undefined}
+            className={alert !== 'Idle' && i < stages.indexOf(alert) ? 'sent' : undefined}>
+            {name}
+          </li>
+        ))}
+      </ol>
       <div className="evidence">
         <p role="status">{message}</p>
         <ul aria-label="Photos taken">
           {photos.map((p) => (
             <li key={p.id}>
-              <Print photo={p} label="The visitor caught in the flash, arms up" />
+              <Print photo={p} label={p.triggeredAlarm ? 'The visitor caught in the flash' : 'The visitor tiptoeing through the sensor zone'} />
+              <p>{p.triggeredAlarm ? 'Alarm photo' : 'Tiptoe snapshot · No alarm'}</p>
             </li>
           ))}
         </ul>

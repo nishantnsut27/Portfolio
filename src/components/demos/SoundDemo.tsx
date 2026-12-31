@@ -4,18 +4,19 @@ import { useReducedMotion, useWidth } from '@/lib/hooks';
 import type { DemoProps } from '@/lib/wires';
 
 const FULL = 16;
-const HEIGHT = 200;
-const MID = 118;
+const DELIVERY_SECONDS = 0.65;
+const HEIGHT = 154;
+const MID = 90;
 
 /** Where things sit along the wire, for a board this wide. */
 const plan = (width: number) => {
   const small = width < 560;
-  const router = small ? 16 : 34;
+  const router = small ? 6 : 26;
   const box = small ? 40 : 66;
-  const speaker = width - (small ? 66 : 112);
+  const speaker = width - (small ? 66 : 94);
   const cut = router + box + (small ? 18 : (speaker - router - box) * 0.13);
   // A resize can briefly leave less room than the two devices occupy.
-  const pitch = Math.max(1, Math.min(34, (speaker - cut - (small ? 22 : 60)) / FULL));
+  const pitch = Math.max(1, Math.min(46, (speaker - cut - (small ? 22 : 60)) / FULL));
   return { small, router, box, speaker, cut, pitch, bead: pitch * 0.72 };
 };
 
@@ -26,7 +27,7 @@ const Pipe = ({ d, empty }: { d: string; empty?: boolean }) => (
   </>
 );
 
-const NOTE = 'Each bead holds one second of audio.';
+const NOTE = 'Each bar holds one second of audio. Taller bars are louder.';
 
 /** A bead is as tall as its second of the song is loud. The mix is loud throughout, so the difference is drawn larger than it is. */
 const tall = (second: number) => Math.round(16 + 28 * Math.min(1, Math.max(0, (loudness(second) - 0.8) / 0.2)));
@@ -35,18 +36,21 @@ export const SoundDemo = ({ onSignal, onLevel }: DemoProps) => {
   const [ref, width] = useWidth<HTMLDivElement>();
   const [playing, setPlaying] = useState(false);
   const [online, setOnline] = useState(true);
+  const [capacity, setCapacity] = useState(FULL);
   const [saved, setSaved] = useState(FULL);
-  const [state, setState] = useState<'idle' | 'loading' | 'song' | 'own'>('idle');
+  const refilling = online && !playing && saved < capacity;
+  const [state, setState] = useState<'idle' | 'loading' | 'song' | 'own' | 'error'>('idle');
   const song = useRef<Song | null>(null);
   const beads = useRef<(SVGRectElement | null)[]>([]);
   const cone = useRef<SVGCircleElement>(null);
-  /** Position of each saved second, front of the queue first. */
-  const queue = useRef<number[]>([]);
+  // Transfer progress stays intact across resizes and playback changes.
+  // Each 1 is a fully received second. In-flight bars follow the saved ones.
+  const queue = useRef<number[]>(Array(FULL).fill(1));
+  const dispatchDelay = useRef(0);
   const played = useRef(0);
   /** Which second of the song the front bead is. */
   const second = useRef(0);
-  /** Beads on screen at the last count, or -1 before the first. */
-  const shown = useRef(-1);
+  const received = useRef(FULL);
   const reduced = useReducedMotion();
   const live = useRef({ playing, online, onSignal });
   live.current = { playing, online, onSignal };
@@ -62,23 +66,20 @@ export const SoundDemo = ({ onSignal, onLevel }: DemoProps) => {
 
   useEffect(() => {
     if (!width) return;
-    const { speaker, router, box, cut, pitch, bead } = plan(width);
-    const seat = (i: number) => speaker - (i + 1 - played.current) * pitch;
-    // Keep the count through a resize, but seat every bead for the new width.
-    const count = shown.current < 0 ? FULL : queue.current.length;
-    queue.current = Array.from({ length: count }, (_, i) => seat(i));
+    const { speaker, router, box, pitch, bead } = plan(width);
+    const seat = (i: number) => speaker - (i + 1 - (reduced ? 0 : played.current)) * pitch;
     let frame = 0;
     let last = performance.now();
-    let wait = 0;
     let swing = 0;
 
     const draw = (now: number) => {
-      const dt = Math.min(0.1, (now - last) / 1000);
+      // The first frame's timestamp can predate the effect that requested it.
+      const dt = Math.max(0, Math.min(0.1, (now - last) / 1000));
       last = now;
       const { playing: on, online: connected } = live.current;
       const line = queue.current;
 
-      if (on && line.length) {
+      if (on && line[0] === 1) {
         played.current += dt;
         if (played.current >= 1) {
           played.current -= 1;
@@ -86,32 +87,32 @@ export const SoundDemo = ({ onSignal, onLevel }: DemoProps) => {
           line.shift();
         }
       }
-      wait -= dt;
-      if (connected && line.length < FULL && wait <= 0) {
-        line.push(router + box - bead);
-        wait = 0.16;
+      dispatchDelay.current -= dt;
+      if (connected && line.length < capacity && dispatchDelay.current <= 0) {
+        line.push(0);
+        dispatchDelay.current = 0.16;
       }
-      // Seconds that had not crossed the gap yet are lost with the connection.
-      if (!connected) while (line.length && line[line.length - 1] < cut + 20) line.pop();
-      if (on && !line.length && !connected) {
+      let available = 0;
+      for (let i = 0; i < line.length; i++) {
+        line[i] = Math.min(1, line[i] + dt / DELIVERY_SECONDS);
+        if (line[i] === 1) available++;
+      }
+      if (on && !available) {
         song.current?.stop();
         played.current = 0;
         setPlaying(false);
       }
 
-      let moving = false;
-      line.forEach((x, i) => {
-        const goal = seat(i);
-        const next = x < goal ? Math.min(goal, x + dt * Math.max(420, width * 0.7)) : goal;
-        if (Math.abs(next - x) > 0.05) moving = true;
-        line[i] = next;
-      });
       beads.current.forEach((node, i) => {
         if (!node) return;
-        node.style.display = i < line.length ? '' : 'none';
-        if (i >= line.length) return;
+        const progress = line[i];
+        const visible = progress !== undefined && (!reduced || progress === 1);
+        node.style.display = visible ? '' : 'none';
+        if (!visible) return;
+        node.classList.toggle('in-transit', progress < 1);
         const size = tall(second.current + i);
-        node.setAttribute('x', line[i].toFixed(1));
+        const start = router + box - bead;
+        node.setAttribute('x', (start + (seat(i) - start) * progress).toFixed(1));
         node.setAttribute('y', String(MID - size / 2));
         node.setAttribute('height', String(size));
       });
@@ -122,20 +123,30 @@ export const SoundDemo = ({ onSignal, onLevel }: DemoProps) => {
       swing += (target - swing) * 0.3;
       if (!reduced) cone.current?.setAttribute('transform', `translate(${speaker + 34} ${MID}) scale(${(1 + swing * 0.42).toFixed(3)})`);
 
-      if (line.length !== shown.current) {
-        if (!shown.current !== !line.length) {
-          const dry = !connected && !line.length;
-          live.current.onSignal({ dryLoop: dry, note: dry ? 'no beads left, so this side is empty too' : NOTE });
+      if (available !== received.current) {
+        received.current = available;
+        setSaved(available);
+        if (!available && !connected) {
+          live.current.onSignal({ dryLoop: true, note: 'Playback stopped when the buffer ran out.' });
         }
-        shown.current = line.length;
-        setSaved(line.length);
       }
-      const settled = !on && !moving && swing < 0.01 && (!connected || line.length === FULL);
+      const settled = !on && swing < 0.01 && (!connected || available === capacity);
       frame = settled ? 0 : requestAnimationFrame(draw);
     };
     frame = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(frame);
-  }, [width, playing, online, reduced, onLevel]);
+  }, [width, playing, online, reduced, onLevel, capacity]);
+
+  // A hidden tab suspends animation frames while Web Audio can keep running.
+  useEffect(() => {
+    const hide = () => {
+      if (!document.hidden) return;
+      song.current?.stop();
+      setPlaying(false);
+    };
+    document.addEventListener('visibilitychange', hide);
+    return () => document.removeEventListener('visibilitychange', hide);
+  }, []);
 
   const toggle = async () => {
     if (playing) {
@@ -143,25 +154,51 @@ export const SoundDemo = ({ onSignal, onLevel }: DemoProps) => {
       setPlaying(false);
       return;
     }
-    if (state === 'loading' || (!online && !queue.current.length)) return;
-    const player = (song.current ??= new Song());
-    if (state === 'idle') setState('loading');
-    const real = await player.load();
-    if (song.current !== player) return;
-    setState(real ? 'song' : 'own');
-    player.start(second.current + played.current);
-    setPlaying(true);
+    if (state === 'loading' || received.current === 0) return;
+    try {
+      const player = (song.current ??= new Song());
+      setState('loading');
+      const real = await player.load();
+      if (song.current !== player) return;
+      setState(real ? 'song' : 'own');
+      if (document.hidden) return;
+      player.start(second.current + played.current);
+      setPlaying(true);
+    } catch {
+      song.current?.close();
+      song.current = null;
+      setState('error');
+    }
+  };
+
+  const resizeBuffer = (n: number) => {
+    queue.current.length = Math.min(queue.current.length, n);
+    received.current = Math.min(n, received.current);
+    setSaved(received.current);
+    setCapacity(n);
+  };
+
+  const toggleNetwork = () => {
+    // A dropped transfer cannot be recovered by toggling the network back on.
+    if (online) queue.current.length = received.current;
+    dispatchDelay.current = 0;
+    onSignal({ dryFeed: online, dryLoop: online && !received.current, note: online ? undefined : NOTE });
+    setOnline(!online);
   };
 
   const { small, router, box, speaker, cut, bead } = plan(width || 900);
 
   return (
     <div className="sound" onPointerEnter={() => void fetchSong()} onFocus={() => void fetchSong()}>
-      <p className="ask">
-          <strong>Start the audio demo, then cut the network.</strong> Every bead is one second of the song, already saved on your device and as tall as that
-        second is loud. The music runs on beads, not on the network.
-      </p>
-      <div className={`sound-board${width ? '' : ' is-unmeasured'}`} ref={ref}>
+      <div className="demo-row">
+        <p className="ask">Choose a buffer size, start the song and cut the network.</p>
+        <div className="demo-options" role="group" aria-label="Buffer capacity in seconds">
+          {[4, 8, FULL].map(n => (
+            <button type="button" key={n} disabled={!online} aria-pressed={n === capacity} onClick={() => resizeBuffer(n)}>{n} s</button>
+          ))}
+        </div>
+      </div>
+      <div className={`sound-board${width ? '' : ' is-unmeasured'}`} ref={ref} data-online={online}>
         <svg width={width} height={HEIGHT} aria-hidden="true">
           {online ? (
             <Pipe d={`M0 ${MID}H${speaker + 4}`} />
@@ -197,45 +234,39 @@ export const SoundDemo = ({ onSignal, onLevel }: DemoProps) => {
             <circle ref={cone} r={22} transform={`translate(${speaker + 34} ${MID})`} />
           </g>
         </svg>
-        <span className="pen" style={{ left: router, top: 34 }}>
-          {small ? 'internet' : 'the internet'}
-        </span>
-        <span className="pen" style={small ? { left: cut + 24, top: 158 } : { right: width - speaker + 14, top: 66 }}>
-          {saved ? `${saved} s ${small ? 'saved' : `of ${SONG.title}, saved on your device`}` : 'nothing left'}
-        </span>
-        <span className="pen pen-right" style={{ right: 0, top: 34 }}>
-          {small ? 'you hear' : 'what you hear'}
-        </span>
+        <div className="audio-readout">
+          <span>{refilling ? 'Refilling' : online ? 'Online' : 'Offline'}</span>
+          <strong>{saved} / {capacity} s saved</strong>
+          <span>{playing ? 'Playing' : 'Silent'}</span>
+        </div>
       </div>
       <div className="buttons">
         <button
           type="button"
           className="action action-primary"
           onClick={() => void toggle()}
-          disabled={!playing && !online && saved === 0}
+          disabled={state === 'loading' || (!playing && saved === 0)}
         >
           {playing ? 'Stop audio' : 'Start audio demo'}
         </button>
         <button
           type="button"
           className="action action-secondary"
-          onClick={() => {
-            onSignal({ dryFeed: online });
-            setOnline(!online);
-          }}
+          onClick={toggleNetwork}
         >
           {online ? 'Cut the network' : 'Reconnect'}
         </button>
         <p className="sound-state" role="status">
-          {state === 'loading'
+          {state === 'error' ? 'Audio could not start. Check browser audio permissions and try again.'
+            : state === 'loading'
             ? 'Getting the song.'
-            : online
-            ? playing
-              ? 'Playing. New beads arrive as old ones are used up.'
-              : 'Connected.'
-            : saved > 0
-              ? `No network${playing ? ', and the song is still playing.' : '. You can still start the demo.'}`
-              : 'Out of beads. Reconnect and they fill up again.'}
+            : refilling
+              ? 'Refilling the buffer. Only delivered bars count.'
+              : online
+                ? playing ? 'New audio replaces each second you hear.' : 'Buffer full.'
+                : saved > 0
+                  ? `Offline${playing ? '. Playing from the buffer.' : '. You can still start the demo.'}`
+                  : 'Reconnect to refill the buffer.'}
         </p>
       </div>
       <p className="aside">

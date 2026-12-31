@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { DOT, NAME, letters } from '@/data/name';
 import { useReducedMotion } from '@/lib/hooks';
-import { river, type River, type RiverState } from '@/lib/river';
+import { person } from '@/data/content';
+import { river, type RiverState } from '@/lib/river';
 import './dawn.css';
 
 /**
@@ -12,18 +13,13 @@ import './dawn.css';
 export const Dawn = () => {
   const root = useRef<HTMLElement>(null);
   const scene = useRef<HTMLDivElement>(null);
-  const water = useRef<River | null>(null);
-  const [day, setDay] = useState(true);
   const [state, setState] = useState<RiverState>('none');
   const reduced = useReducedMotion();
 
   useEffect(() => {
     if (!root.current || !scene.current) return;
-    water.current = river(root.current, scene.current, { still: reduced, onDay: setDay, onState: setState });
-    return () => {
-      water.current?.destroy();
-      water.current = null;
-    };
+    const water = river(root.current, scene.current, { still: reduced, onDay: () => {}, onState: setState });
+    return () => water.destroy();
   }, [reduced]);
 
   return (
@@ -43,11 +39,8 @@ export const Dawn = () => {
           </span>{' '}
           Nishant means “the end of the night”.
         </p>
-        <button type="button" className="link" disabled={state !== 'live'} onClick={() => water.current?.setDay(!day)}>
-          {day ? 'Bring back the night' : 'Let the sun up'}
-        </button>
-        <a className="link" href="/">
-          Back to the top
+        <a className="link" href={`mailto:${person.email}`}>
+          Email Nishant
         </a>
       </div>
     </footer>

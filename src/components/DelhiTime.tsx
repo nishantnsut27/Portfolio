@@ -1,3 +1,4 @@
+import { updateDelhiSky } from '@/lib/delhiSky';
 import { useEffect, useState } from 'react';
 
 const formatter = new Intl.DateTimeFormat('en-IN', {
@@ -7,13 +8,27 @@ const formatter = new Intl.DateTimeFormat('en-IN', {
 export const DelhiTime = () => {
   const [time, setTime] = useState('');
   useEffect(() => {
+    const preview = import.meta.env.DEV ? new URLSearchParams(location.search).get('sky') ?? undefined : undefined;
+    const cycling = preview === 'cycle' || preview === 'moon-cycle';
+    const root = document.documentElement;
+    root.toggleAttribute('data-cycle', cycling);
     let timer: number;
     const tick = () => {
-      setTime(formatter.format(new Date()).toUpperCase());
-      timer = window.setTimeout(tick, 60000 - Date.now() % 60000);
+      window.clearTimeout(timer);
+      const now = Date.now();
+      if (document.hidden) return;
+      const date = updateDelhiSky(now, preview);
+      setTime(formatter.format(date).toUpperCase());
+      timer = window.setTimeout(tick, cycling ? 62 : 1000 - now % 1000);
     };
     tick();
-    return () => window.clearTimeout(timer);
+    document.addEventListener('visibilitychange', tick);
+    window.addEventListener('pageshow', tick);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', tick);
+      window.removeEventListener('pageshow', tick);
+    };
   }, []);
   return (
     <div className="delhi">

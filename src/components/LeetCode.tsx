@@ -1,5 +1,6 @@
-import { useRef, useState } from 'react';
-import type { KeyboardEvent, PointerEvent } from 'react';
+import { useState } from 'react';
+import { useWidth } from '@/lib/hooks';
+import type { CSSProperties, KeyboardEvent, PointerEvent } from 'react';
 import json from '@/data/leetcode.json';
 import { ActionLink } from '@/components/ActionLink';
 import './leetcode.css';
@@ -23,7 +24,8 @@ const DAY = 86_400_000;
 const num = (n: number) => n.toLocaleString('en-US');
 const date = (ms: number, options: Intl.DateTimeFormatOptions, locale = 'en-US') =>
   new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC' }).format(ms);
-const short = (ms: number) => date(ms, { month: 'short', day: 'numeric', year: 'numeric' });
+const dayFormatter = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+const short = (ms: number) => dayFormatter.format(ms);
 
 /* Solved */
 const levels: { id: Level; label: string }[] = [
@@ -31,58 +33,26 @@ const levels: { id: Level; label: string }[] = [
   { id: 'medium', label: 'Medium' },
   { id: 'hard', label: 'Hard' },
 ];
-// Degrees. The ring opens at the bottom and each arc is as long as its share of all problems.
-const OPENING = 84;
-const NOTCH = 9;
-const SWEEP = 360 - OPENING - NOTCH * (levels.length - 1);
-const problems = levels.reduce((sum, l) => sum + data.solved[l.id].total, 0);
-const arcs = levels.map(({ id }, i) => {
-  const before = levels.slice(0, i).reduce((sum, l) => sum + data.solved[l.id].total, 0);
-  const { solved, total } = data.solved[id];
-  return {
-    id,
-    turn: (90 + OPENING / 2 + (before / problems) * SWEEP + NOTCH * i).toFixed(2),
-    all: ((total / problems) * SWEEP).toFixed(2),
-    done: ((solved / problems) * SWEEP).toFixed(2),
-  };
-});
 
 const Solved = () => (
-  <section className="lc-card lc-solved" aria-labelledby="lc-solved">
-    <div className="lc-head">
-      <h3 id="lc-solved">Solved problems</h3>
-      {data.rank !== undefined && (
-        <p>
-          Rank <b>{num(data.rank)}</b>
-        </p>
-      )}
-    </div>
-    <div className="lc-gauge">
-      <div className="lc-ring">
-        <svg viewBox="0 0 100 100" aria-hidden="true">
-          {arcs.map((a) => (
-            <g key={a.id} className={`lc-${a.id}`} transform={`rotate(${a.turn} 50 50)`}>
-              <circle cx="50" cy="50" r="47" pathLength="360" strokeDasharray={`${a.all} 360`} />
-              <circle cx="50" cy="50" r="47" pathLength="360" strokeDasharray={`${a.done} 360`} />
-            </g>
-          ))}
-        </svg>
-        <p>
-          <b>{data.solved.all.solved}</b> / {data.solved.all.total}
-          <span>Solved</span>
-        </p>
-      </div>
-      <dl className="lc-levels">
-        {levels.map(({ id, label }) => (
-          <div key={id} className={`lc-${id}`}>
+  <section className="lc-solved" aria-labelledby="lc-solved">
+    <h4 id="lc-solved">Problems solved</h4>
+    <p className="lc-total"><b>{num(data.solved.all.solved)}</b> of {num(data.solved.all.total)}</p>
+    <dl className="lc-levels">
+      {levels.map(({ id, label }) => {
+        const { solved, total } = data.solved[id];
+        return (
+          <div key={id}>
             <dt>{label}</dt>
             <dd>
-              {data.solved[id].solved}/{data.solved[id].total}
+              <span aria-hidden="true"><i style={{ width: (solved / total) * 100 + '%' }} /></span>
+              <span><strong>{num(solved)}</strong> / {num(total)}</span>
             </dd>
           </div>
-        ))}
-      </dl>
-    </div>
+        );
+      })}
+    </dl>
+    {data.rank !== undefined && <p>Problem-solving rank <strong>{num(data.rank)}</strong></p>}
   </section>
 );
 
@@ -97,6 +67,7 @@ const across = (seconds: number) => +(((seconds - start) / span) * 100).toFixed(
 const down = (rating: number) => +((1 - (rating - low) / (high - low)) * 100).toFixed(2);
 const points = contests.map((c) => ({ ...c, x: across(c.time), y: down(c.rating) }));
 
+const curve = points.map((p) => p.x + ',' + p.y).join(' ');
 const lines: number[] = [];
 for (let r = Math.ceil(low / 100) * 100; r <= high; r += 100) lines.push(r);
 
@@ -124,11 +95,11 @@ const Contests = ({ contest }: { contest: NonNullable<Data['contest']> }) => {
   };
 
   return (
-    <section className="lc-card lc-contests" aria-labelledby="lc-contests">
+    <section className="lc-contests" aria-labelledby="lc-contests">
       <div className="lc-stats">
         <div className="lc-rating">
-          <h3 id="lc-contests">Contest rating</h3>
-          <p>{num(contest.rating)}</p>
+          <h4 id="lc-contests">Contest rating</h4>
+          <p className="lc-total"><b>{num(contest.rating)}</b></p>
         </div>
         <dl>
           {contest.ranking !== undefined && (
@@ -191,7 +162,8 @@ const Contests = ({ contest }: { contest: NonNullable<Data['contest']> }) => {
                 onChange={(e) => setAt(+e.target.value)}
               />
               <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-                <polyline points={points.map((p) => `${p.x},${p.y}`).join(' ')} />
+                <polygon points={'0,100 ' + curve + ' 100,100'} />
+                <polyline points={curve} />
               </svg>
               {at !== null && <i className="lc-guide" style={{ left: `${point.x}%` }} />}
               <i className="lc-dot" style={{ left: `${point.x}%`, top: `${point.y}%` }} />
@@ -216,167 +188,121 @@ const Contests = ({ contest }: { contest: NonNullable<Data['contest']> }) => {
   );
 };
 
-/* Heatmap */
-const CELL = 10;
-const PITCH = 12;
-const MONTH_GAP = 8;
-const STEPS: Record<string, number> = { ArrowLeft: -7, ArrowRight: 7, ArrowUp: -1, ArrowDown: 1 };
-const { days } = data;
-const lastDay = days.length - 1;
-const dayAt = (i: number) => Date.parse(data.updated) - (lastDay - i) * DAY;
-const shade = (n: number) => (n === 0 ? 0 : n < 3 ? 1 : n < 6 ? 2 : n < 10 ? 3 : 4);
-const counted = (n: number) => `${n || 'No'} submission${n === 1 ? '' : 's'}`;
-const said = (i: number) => `${counted(days[i])} on ${short(dayAt(i))}`;
 
-const cells: { x: number; y: number }[] = [];
-const months: { name: string; year: number; x: number; sum: number }[] = [];
-let streak = 0;
-let run = 0;
-days.forEach((n, i) => {
-  const day = new Date(dayAt(i));
-  const opens = i === 0 || day.getUTCDate() === 1;
-  const before = cells[i - 1]?.x ?? 0;
-  const x = i === 0 ? 0 : opens ? before + PITCH + MONTH_GAP : day.getUTCDay() === 0 ? before + PITCH : before;
-  if (opens) months.push({ name: date(+day, { month: 'short' }), year: day.getUTCFullYear(), x, sum: 0 });
-  months[months.length - 1].sum += n;
-  cells.push({ x, y: day.getUTCDay() * PITCH });
-  run = n ? run + 1 : 0;
-  streak = Math.max(streak, run);
-});
-const WIDTH = cells[lastDay].x + CELL;
-const HEIGHT = 6 * PITCH + CELL;
+const { days } = data;
 const submissions = days.reduce((sum, n) => sum + n, 0);
 const active = days.filter(Boolean).length;
+let longest = 0;
+let run = 0;
+for (const count of days) {
+  run = count ? run + 1 : 0;
+  longest = Math.max(longest, run);
+}
 
-// Built once: hovering re-renders the tooltip, not 365 squares.
-const squares = cells.map((c, i) => (
-  <rect key={i} data-day={i} className={`lc-s${shade(days[i])}`} x={c.x} y={c.y} width={CELL} height={CELL} rx="2" />
-));
-const labels = months.map((m, i) => (
-  <span key={m.x} style={{ left: `${(((m.x + (months[i + 1]?.x ?? WIDTH + MONTH_GAP) - MONTH_GAP) / 2 / WIDTH) * 100).toFixed(2)}%` }}>
-    {m.name}
-  </span>
-));
+const lastDay = Date.parse(data.updated);
+const firstDay = lastDay - (days.length - 1) * DAY;
+const isoDay = (index: number) => new Date(firstDay + index * DAY).toISOString().slice(0, 10);
+const dayCount = (count: number) => num(count) + (count === 1 ? ' submission' : ' submissions');
+const offset = new Date(firstDay).getUTCDay();
+const weeks = Math.ceil((days.length + offset) / 7);
+const scale = [0, 1, 3, 6, 10];
+const activityDays = days.map((count, i) => ({
+  label: short(firstDay + i * DAY) + ' · ' + dayCount(count),
+  level: scale.filter(n => count >= n).length - 1,
+}));
 
 const Heatmap = () => {
-  const [tip, setTip] = useState<{ day: number; x: number; y: number; size: number } | null>(null);
-  const card = useRef<HTMLElement>(null);
-  const scroller = useRef<HTMLDivElement>(null);
-  const grid = useRef<SVGSVGElement>(null);
-  const day = tip?.day ?? lastDay;
+  const [ref, width] = useWidth<HTMLDivElement>();
+  const [day, setDay] = useState(data.updated);
+  const selected = (Date.parse(day) - firstDay) / DAY;
+  const count = days[selected];
+  const rows = width >= 860 ? 1 : width >= 460 ? 2 : 4;
 
-  // The tooltip hangs off the card, because the scroller would clip it.
-  const show = (i: number, follow = false) => {
-    if (!card.current || !scroller.current || !grid.current) return;
-    const size = (grid.current.getBoundingClientRect().width / WIDTH) * CELL;
-    const place = () => {
-      const box = grid.current!.getBoundingClientRect();
-      return { x: box.left + (cells[i].x * size) / CELL, y: box.top + (cells[i].y * size) / CELL };
-    };
-    const view = scroller.current.getBoundingClientRect();
-    let { x, y } = place();
-    if (follow) {
-      const pad = size * 3;
-      scroller.current.scrollLeft += Math.min(0, x - pad - view.left) + Math.max(0, x + pad - view.right);
-      ({ x, y } = place());
-    }
-    const home = card.current.getBoundingClientRect();
-    if (x + size < view.left || x > view.right) setTip(null);
-    else setTip({ day: i, x: x - home.left, y: y - home.top, size });
-  };
-
-  const step = (e: KeyboardEvent) => {
-    const by = STEPS[e.key];
-    if (!by) return;
-    e.preventDefault();
-    if (days[day + by] !== undefined) show(day + by, true);
+  // Focus one day at a time so tabbing past the calendar takes one keystroke.
+  const navigate = (event: KeyboardEvent<HTMLButtonElement>, i: number) => {
+    const steps: Record<string, number> = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -7, ArrowRight: 7 };
+    if (!(event.key in steps)) return;
+    event.preventDefault();
+    const next = Math.min(days.length - 1, Math.max(0, i + steps[event.key]));
+    setDay(isoDay(next));
+    ref.current?.querySelectorAll('button')[next]?.focus();
   };
 
   return (
-    <section className="lc-card lc-year" aria-labelledby="lc-year" ref={card}>
-      <div className="lc-head">
-        <h3 id="lc-year">
-          <b>{num(submissions)}</b> submissions in the past one year
-        </h3>
-        <p>
-          Total active days: <b>{active}</b>
-        </p>
-        <p>
-          Max streak: <b>{streak}</b>
-        </p>
+    <div className="lc-heatmap" ref={ref}>
+      <div className="lc-heat-intro">
+        <p>Darker green means more submissions. Select a day to see the count.</p>
+        <span className="lc-scale">Fewer {scale.map((n, i) => <i key={n} data-heat={i} />)} More</span>
       </div>
-      <p className="sr-only">By month: {months.map((m) => `${m.name} ${m.year}, ${m.sum}`).join('; ')}.</p>
-
-      <div className="lc-scroll" ref={scroller} onScroll={() => tip && show(tip.day)}>
-        <div
-          className="lc-days"
-          onPointerOver={(e) => {
-            const over = (e.target as Element).getAttribute('data-day');
-            if (over) show(+over);
-            else setTip(null);
-          }}
-          onPointerLeave={(e) => e.pointerType === 'mouse' && setTip(null)}
-        >
-          <input
-            type="range"
-            className="lc-range"
-            min={0}
-            max={lastDay}
-            value={day}
-            aria-label="Submissions by day. Up and down move by a day, left and right by a week"
-            aria-valuetext={said(day)}
-            onFocus={() => show(lastDay, true)}
-            onBlur={() => setTip(null)}
-            onKeyDown={step}
-            onChange={(e) => show(+e.target.value, true)}
-          />
-          <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} aria-hidden="true" ref={grid}>
-            {squares}
-          </svg>
-          <div className="lc-months" aria-hidden="true">
-            {labels}
+      {Array.from({ length: rows }, (_, row) => {
+        const start = Math.round(row * weeks / rows);
+        const end = Math.round((row + 1) * weeks / rows);
+        return (
+          <div className="lc-weeks" key={start} style={{ gridTemplateColumns: `32px repeat(${end - start}, minmax(0,1fr))` }}>
+            <div className="lc-weekdays" aria-hidden="true"><span>Mon</span><span>Wed</span><span>Fri</span></div>
+            {Array.from({ length: end - start }, (_, col) => {
+              const index = (start + col) * 7 - offset;
+              const sunday = firstDay + index * DAY;
+              const month = new Date(sunday).getUTCDate() <= 7 ? date(sunday, { month: 'short' }) : '';
+              return (
+                <div key={index} className="lc-week"
+                  style={{ '--tip-anchor': (100 * col / Math.max(1, end - start - 1)) + '%' } as CSSProperties}>
+                  <span aria-hidden="true">{month}</span>
+                  {Array.from({ length: 7 }, (_, weekday) => {
+                    const i = index + weekday;
+                    const entry = activityDays[i];
+                    return entry ? (
+                      <button type="button" key={i} data-heat={entry.level}
+                        tabIndex={i === (count === undefined ? days.length - 1 : selected) ? 0 : -1}
+                        aria-label={entry.label} aria-pressed={selected === i}
+                        onClick={() => setDay(isoDay(i))} onKeyDown={event => navigate(event, i)} />
+                    ) : <i key={i} />;
+                  })}
+                </div>
+              );
+            })}
           </div>
-        </div>
+        );
+      })}
+      <div className="lc-lookup">
+        <label>Date <input type="date" min={isoDay(0)} max={data.updated} value={day} onChange={e => setDay(e.target.value)} /></label>
+        <span role="status">{count === undefined ? 'Choose a date within the displayed year.' : dayCount(count)}</span>
       </div>
+    </div>
+  );
+};
 
-      <p className="lc-key" aria-hidden="true">
-        Fewer
-        {[0, 1, 2, 3, 4].map((s) => (
-          <svg key={s} viewBox="0 0 10 10">
-            <rect className={`lc-s${s}`} width="10" height="10" rx="2" />
-          </svg>
-        ))}
-        More
-      </p>
-
-      {tip && (
-        <>
-          <i className="lc-here" style={{ left: tip.x, top: tip.y, width: tip.size, height: tip.size }} />
-          <div
-            className="lc-tip is-day"
-            style={{ left: `clamp(112px, ${tip.x + tip.size / 2}px, 100% - 112px)`, top: tip.y }}
-            aria-hidden="true"
-          >
-            {said(tip.day)}
-          </div>
-        </>
-      )}
-    </section>
+const Activity = () => {
+  const [visited, setVisited] = useState(false);
+  return (
+    <div id="activity" className="lc-activity">
+      <div className="lc-year">
+        <span><b>{num(submissions)}</b> submissions in the past year</span>
+        <span><b>{active}</b> active days</span>
+        <span>Longest streak <b>{longest} days</b></span>
+      </div>
+      <details onToggle={e => { if (e.currentTarget.open) setVisited(true); }}>
+        <summary>
+          <span className="lc-toggle"><span>View</span><span>Hide</span> activity heatmap</span>
+          <span className="lc-period">{short(firstDay)} – {short(lastDay)}</span>
+        </summary>
+        {visited && <Heatmap />}
+      </details>
+    </div>
   );
 };
 
 export const LeetCode = () => (
-  <div className="lc">
-    <div className="lc-cards">
+  <section className="lc" aria-labelledby="lc-title">
+    <div className="lc-heading">
+      <h3 id="lc-title">LeetCode practice</h3>
+      <ActionLink href={PROFILE} tone="primary" external>View LeetCode profile</ActionLink>
+    </div>
+    <div className="lc-stats-grid">
       <Solved />
       {data.contest && <Contests contest={data.contest} />}
-      <Heatmap />
     </div>
-    <p className="lc-foot">
-      Updated {date(Date.parse(data.updated), { day: 'numeric', month: 'long', year: 'numeric' }, 'en-GB')}
-      <ActionLink href={PROFILE} external>
-        See the live profile on LeetCode
-      </ActionLink>
-    </p>
-  </div>
+    {days.length > 0 && <Activity />}
+    <p className="lc-foot">Updated {date(Date.parse(data.updated), { day: 'numeric', month: 'long', year: 'numeric' }, 'en-GB')}</p>
+  </section>
 );

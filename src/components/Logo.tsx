@@ -79,7 +79,6 @@ export const Logo = () => {
           <path className="logo-mouth" d="M23.1 33.7Q24.8 36.4 26.5 33.7Q28.2 36.4 29.9 33.7" strokeWidth="1.5" />
         </g>
       </svg>
-      <span lang="hi" aria-hidden="true">निशांत</span>
     </a>
   );
 };

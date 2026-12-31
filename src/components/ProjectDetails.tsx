@@ -1,118 +1,45 @@
-import { useEffect, useRef } from 'react';
+import { useId, useState } from 'react';
 import type { Project } from '@/data/content';
-import { useReducedMotion } from '@/lib/hooks';
 import './project-details.css';
 
-// Measure the browser's actual line breaks once. The full paragraph stays in
-// the document throughout, so its size and accessible text never change.
-function writeNote(text: HTMLParagraphElement, pen: HTMLSpanElement, done: () => void) {
-  const range = document.createRange();
-  range.selectNodeContents(text);
-  const lines = Array.from(range.getClientRects()).filter((line) => line.width > 0);
-  const box = text.getBoundingClientRect();
-  if (!lines.length || !box.width) {
-    done();
-    return;
-  }
+type Detail = Project['details'][number];
 
-  const step = box.height / lines.length;
-  const length = lines.reduce((total, line) => total + line.width, 0);
-  const speed = length / Math.min(2900, Math.max(1500, length * 1.65));
-  const lift = 85;
-  let index = 0;
-  let frame = 0;
-  let start = performance.now();
-  const draw = (now: number) => {
-    const line = lines[index];
-    const progress = Math.max(0, (now - start) * speed);
-    const x = Math.min(progress, line.width);
-    const top = index * step;
-    const edge = line.left - box.left + x;
-    const bottom = top + step;
-    text.style.clipPath = `polygon(-4px -4px, 105% -4px, 105% ${top}px, ${edge}px ${top}px, ${edge}px ${bottom}px, -4px ${bottom}px)`;
+const PixelLamp = () => (
+  <svg className="decision-lamp" viewBox="0 0 20 22" width="40" height="44" shapeRendering="crispEdges" aria-hidden="true">
+    <path className="lamp-rays" fill="#df681b" d="M9 0h2v2H9zM2 3h2v2H2zm14 0h2v2h-2zM0 9h2v2H0zm18 0h2v2h-2zM2 15h2v2H2zm14 0h2v2h-2z" />
+    <path fill="#50243d" d="M7 3h6v1h2v2h1v2h1v4h-1v2h-2v2h-1v4h-2v1H9v-1H7v-4H6v-2H4v-2H3V8h1V6h1V4h2z" />
+    <path className="lamp-glass" d="M7 5h6v1h1v2h1v4h-2v2h-1v1H8v-1H7v-2H5V8h1V6h1z" />
+    <path fill="#fffbe6" d="M7 7h3v1H8v2H7z" />
+    <path fill="#50243d" d="M7 11h2v1h2v-1h2v2h-2v3H9v-3H7z" />
+    <path fill="#f8b793" d="M8 17h4v1H8z" />
+  </svg>
+);
 
-    // Lift the tip off the page between lines without wiping the ink away.
-    const travel = Math.min(1, Math.max(0, (progress - line.width) / (speed * lift)));
-    if (travel > 0 && index === lines.length - 1) return done();
-    const phase = x * 0.13;
-    const y = top + step * 0.71;
-    const tipX = travel ? edge * (1 - travel) : edge + Math.sin(phase) * 1.4;
-    const tipY = travel ? y + step * travel - 13 * Math.sin(travel * Math.PI) : y - 2.7 * Math.sin(phase);
-    pen.style.transform = `translate(${tipX}px, ${tipY}px) rotate(${Math.cos(phase) * 3 - 13}deg)`;
-    if (travel >= 1) {
-      index++;
-      start = now;
-    }
-    frame = requestAnimationFrame(draw);
-  };
-  const observer = new ResizeObserver(([entry]) => {
-    const { width, height } = entry.contentRect;
-    if (Math.abs(width - box.width) > 1 || Math.abs(height - box.height) > 1) done();
-  });
-  observer.observe(text);
-  draw(start);
-  return () => {
-    observer.disconnect();
-    cancelAnimationFrame(frame);
-  };
-}
-
-const PaperNote = ({ title, body }: Project['details'][number]) => {
-  const note = useRef<HTMLDetailsElement>(null);
-  const text = useRef<HTMLParagraphElement>(null);
-  const pen = useRef<HTMLSpanElement>(null);
-  const skip = useRef<HTMLButtonElement>(null);
-  const stop = useRef<(() => void) | undefined>();
-  const reduced = useReducedMotion();
-
-  const finish = () => {
-    stop.current?.();
-    stop.current = undefined;
-    if (text.current) text.current.style.clipPath = '';
-    if (skip.current === document.activeElement) note.current?.querySelector('summary')?.focus({ preventScroll: true });
-    note.current?.removeAttribute('data-writing');
-  };
-
-  useEffect(() => {
-    if (reduced) finish();
-    return () => stop.current?.();
-  }, [reduced]);
-
+const Decision = ({ item, first }: { item: Detail; first: boolean }) => {
+  const [expanded, setExpanded] = useState(first);
+  const id = useId();
   return (
-    <details
-      className="paper-note"
-      ref={note}
-      onToggle={(e) => {
-        if (!e.currentTarget.open || reduced) return finish();
-        if (!text.current?.style.clipPath || !pen.current) return finish();
-        e.currentTarget.dataset.writing = '';
-        stop.current = writeNote(text.current, pen.current, finish);
-      }}
-    >
-      <summary
-        onClick={() => {
-          finish();
-          // Prepare before native expansion to avoid a flash of complete text.
-          if (!note.current?.open && !reduced && text.current) text.current.style.clipPath = 'inset(100%)';
-        }}
-      >
-        {title}
-        <span className="expand" aria-hidden="true" />
-      </summary>
-      <div className="paper-body">
-        <p ref={text}>{body}</p>
-        <span className="ink-pen" ref={pen} aria-hidden="true" />
-        <button type="button" className="show-note" ref={skip} onClick={finish}>
-          Show all
+    <div className="decision">
+      <h3>
+        <button type="button" aria-expanded={expanded} aria-controls={id}
+          onClick={() => setExpanded(open => !open)}>
+          <PixelLamp />
+          <span>{item.title}</span>
+          <svg className="decision-chevron" width="18" height="10" viewBox="0 0 18 10" aria-hidden="true">
+            <path fill="currentColor" d="M0 0h4v3h3v3h4V3h3V0h4v4h-3v3h-3v3H6V7H3V4H0z" />
+          </svg>
         </button>
-      </div>
-    </details>
+      </h3>
+      <p id={id} hidden={!expanded}>{item.body}</p>
+    </div>
   );
 };
 
-export const ProjectDetails = ({ items }: { items: Project['details'] }) =>
-  items.length ? (
-    <div className="project-details">
-      {items.map((item) => <PaperNote key={item.title} {...item} />)}
+export const ProjectDetails = ({ items }: { items: Detail[] }) => {
+  if (!items.length) return null;
+  return (
+    <div id="notes" className="project-details" tabIndex={-1}>
+      {items.map((item, index) => <Decision key={item.title} item={item} first={index === 0} />)}
     </div>
-  ) : null;
+  );
+};

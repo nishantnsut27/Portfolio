@@ -1,138 +1,65 @@
 .project-details {
-  display: grid;
-  gap: 12px;
-  margin: 24px 0;
+  scroll-margin-top: 44px;
+  --lamp-size: clamp(34px, 3.4vw, 44px);
+  --lamp-gap: clamp(12px, 1.1vw, 18px);
+  --decision-gap: 22px;
 }
 
-.paper-note {
-  --margin: 23px;
-  --line-height: 30px;
-  --sheet: #fffdf5;
-  position: relative;
-  background:
-    linear-gradient(90deg, transparent var(--margin), #df665b55 var(--margin) calc(var(--margin) + 1px), transparent 0),
-    var(--sheet);
-  border: 1px solid #a9a18545;
-  border-radius: 6px 11px 11px 6px;
-  box-shadow: 0 1px 1px #33230d0a, 0 4px 10px -7px #30241944;
-  transition: border-color .18s, box-shadow .18s;
-}
+.project-details:focus:not(:focus-visible) { outline: none; }
+.decision { position: relative; }
+.decision + .decision { margin-top: var(--decision-gap); }
 
-.paper-note summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 13px 14px 13px calc(var(--margin) + 15px);
-  font-size: 17px;
-  font-weight: 620;
-  line-height: 1.35;
-  cursor: pointer;
-  list-style: none;
-  border-radius: inherit;
-}
-.paper-note summary::-webkit-details-marker { display: none; }
-.paper-note summary::before {
+/* A single cable links the lamps even when a heading wraps. */
+.decision:not(:last-child)::before {
   content: '';
   position: absolute;
-  left: calc(var(--margin) / 2 - 3px);
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--board);
-  box-shadow: inset 0 1px 2px #30241935;
-}
-.paper-note .expand {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: #3024190e;
-  transition: background-color .18s, color .18s;
-}
-.paper-note .expand::before, .paper-note .expand::after {
-  content: '';
-  grid-area: 1 / 1;
-  width: 13px;
-  height: 2px;
-  border-radius: 1px;
-  background: currentColor;
-}
-.paper-note .expand::after { transform: rotate(90deg); transition: transform .18s; }
-.paper-note[open] .expand::after { transform: rotate(0deg); }
-.paper-note[open] .expand { color: white; background: var(--accent, var(--pen)); }
-.paper-note[open] { box-shadow: 0 1px 1px #33230d12, 0 10px 20px -15px #30241966; }
-
-.paper-body {
-  position: relative;
-  margin: 0 24px 21px calc(var(--margin) + 15px);
-}
-.paper-body::before {
-  content: '';
-  position: absolute;
-  inset: 0 -24px 0 calc(-15px - var(--margin));
-  background: linear-gradient(transparent 76%, #44836038 76% calc(76% + 1px), transparent 0) 0 0 / 100% var(--line-height);
+  left: calc(var(--lamp-size) / 2 - 1px);
+  top: calc(var(--lamp-size) * 1.1 + 6px);
+  bottom: calc(6px - var(--decision-gap));
+  width: 2px;
+  background: repeating-linear-gradient(#bd8a73 0 5px, transparent 5px 10px);
   pointer-events: none;
 }
-.paper-note .paper-body p {
-  padding: 0;
-  font: 400 19px/var(--line-height) 'Kalam', cursive;
-  color: var(--pen);
-  overflow-wrap: anywhere;
-}
-.ink-pen {
-  display: none;
-  position: absolute;
-  left: 0;
-  bottom: 100%;
-  width: 56px;
-  height: 56px;
-  transform-origin: left bottom;
-  pointer-events: none;
-  filter: drop-shadow(2px 3px 1px #301b112b);
-}
-/* SVG Repo, CC0. Keep the feather and nib, mask out its pre-drawn ink line.
-   https://www.svgrepo.com/svg/128293/quill-drawing-a-line */
-.ink-pen::before {
-  content: '';
-  display: block;
+
+.decision h3 { margin: 0; }
+.decision button {
+  display: grid;
   width: 100%;
-  height: 100%;
-  transform: translateX(-4.15%);
-  clip-path: polygon(0 0, 100% 0, 100% 71%, 70% 71%, 44% 88%, 11% 96%, 7% 97%, 5% 100%, 0 100%);
-  background: linear-gradient(45deg, #392316 0 5%, #bb7726 8% 13%, #193529 16%, #185a40 53%, #8c5b26 85%, #ecab49);
-  -webkit-mask: url('../assets/quill.svg') center / contain no-repeat;
-  mask: url('../assets/quill.svg') center / contain no-repeat;
+  grid-template-columns: var(--lamp-size) minmax(0, 1fr) 18px;
+  gap: var(--lamp-gap);
+  align-items: center;
+  min-height: 44px;
+  text-align: left;
+  color: var(--ink);
+  font: 600 clamp(22px, 1.8vw, 28px)/1.15 var(--display);
+  letter-spacing: -.02em;
 }
-.show-note {
-  display: none;
-  position: absolute;
-  right: -10px;
-  bottom: -29px;
-  padding: 6px 10px;
-  border-radius: 8px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--pen);
-  background: var(--sheet);
+.decision button span { text-wrap: balance; }
+.decision button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 8px; }
+.decision-lamp { align-self: start; width: 100%; height: auto; }
+.lamp-glass { fill: #dbc8be; }
+.lamp-rays { opacity: 0; transform-origin: 50% 44%; }
+.decision-chevron { color: var(--accent); }
+.decision button[aria-expanded=true] .decision-chevron { transform: rotate(180deg); }
+.decision button[aria-expanded=true] .lamp-glass { fill: #ffbf3f; }
+.decision button[aria-expanded=true] .lamp-rays { opacity: 1; }
+.decision button[aria-expanded=true] .decision-lamp { filter: drop-shadow(0 0 9px #ffb03465); }
+
+.case-notes .decision p {
+  margin: 6px 0 0 calc(var(--lamp-size) + var(--lamp-gap));
+  max-width: 58ch;
+  line-height: 1.55;
 }
-.paper-note[data-writing] .ink-pen { display: block; }
-.paper-note[data-writing] .show-note { display: flex; }
-.paper-note[open] .paper-body { margin-bottom: 34px; }
+
 @media (hover: hover) {
-  .paper-note:hover { border-color: #86795488; box-shadow: 0 4px 14px -6px #30241942; }
-  .paper-note:not([open]) summary:hover .expand { background: var(--ink); color: white; }
-  .show-note:hover { color: var(--ink); background: #f2ebdb; }
+  .decision button:hover { color: var(--accent-deep); }
+  .decision button[aria-expanded=false]:hover .lamp-glass { fill: #ffdaa4; }
 }
-@media (max-width: 535px) {
-  .paper-note { --margin: 17px; --line-height: 27px; }
-  .paper-note summary { font-size: 16px; padding-right: 10px; }
-  .paper-note .paper-body p { font-size: 17px; }
-  .ink-pen { width: 42px; height: 42px; }
-}
-@media (forced-colors: active) {
-  .paper-note { border-color: ButtonText; }
-  .paper-note .expand::before, .paper-note .expand::after { background: ButtonText; forced-color-adjust: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .decision-chevron { transition: transform 180ms ease; }
+  .decision p:not([hidden]) { animation: decision-in 180ms ease-out; }
+  .decision button[aria-expanded=true] .lamp-rays { animation: lamp-on 260ms steps(3); }
+  @keyframes decision-in { from { transform: translateY(-5px); } }
+  @keyframes lamp-on { from { transform: scale(.74); } }
 }
