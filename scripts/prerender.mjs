@@ -34,7 +34,10 @@ const author = {
 const creator = { '@id': author['@id'] };
 const website = { '@type': 'WebSite', '@id': site + '#website', url: site, name: person.name, publisher: creator };
 const works = projects.map(project => ({
-  '@type': 'CreativeWork',
+  '@type': 'SoftwareSourceCode',
+  codeRepository: project.code,
+  keywords: project.stack,
+  about: project.topic,
   '@id': projectUrl(project) + '#project',
   name: project.name,
   url: projectUrl(project),
@@ -57,6 +60,15 @@ function structuredData(page, work, url) {
     ...(!work && { mentions: works.map(item => ({ '@id': item['@id'] })) }),
   };
   const graph = [website, author, document, ...(work ? [work] : works)];
+  if (work) {
+    graph.push({
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: person.name, item: site },
+        { '@type': 'ListItem', position: 2, name: work.name, item: url },
+      ],
+    });
+  }
   return JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replaceAll('<', '\\u003c');
 }
 
@@ -90,17 +102,26 @@ await writeFile(new URL('llms.txt', dist), summary.join('\n'));
 for (const page of pages) {
   const work = works.find(item => new URL(item.url).pathname === page.path + '/');
   const canonical = work?.url ?? site;
-  const metadata = [
+  const metadataTags = [
     '<meta name="twitter:description" content="' + escape(page.description) + '" />',
-    '<meta name="twitter:image" content="' + absolute('og.jpg') + '" />',
+    '<meta name="twitter:image" content="' + (work?.image ?? absolute('og.jpg')) + '" />',
     '<script type="application/ld+json">' + structuredData(work ? page : pages[0], work, canonical) + '</script>',
-  ].join('\n    ');
-  const html = shell.replace('<!--page-metadata-->', () => metadata).replace('<!--app-->', () => render(page.target));
+  ];
+  if (work) {
+    metadataTags.push('<link rel="preload" as="image" href="' + escape(new URL(work.image).pathname) + '" />');
+  }
+  const html = shell.replace('<!--page-metadata-->', () => metadataTags.join('\n    ')).replace('<!--app-->', () => render(page.target));
   const description = escape(page.description);
   let out = swap(html, /(<meta name="description" content=")[^"]*(")/, description);
   out = swap(out, /(<meta property="og:description" content=")[^"]*(")/, description);
   out = swap(out, /(<link rel="canonical" href=")[^"]*(")/, canonical);
   out = swap(out, /(<meta property="og:url" content=")[^"]*(")/, canonical);
+  if (work) {
+    const shot = projects.find(project => project.id === page.target).shots[0];
+    out = swap(out, /(<meta property="og:image" content=")[^"]*(")/, escape(work.image));
+    out = swap(out, /(<meta property="og:image:alt" content=")[^"]*(")/, escape(shot.alt));
+    out = out.replace(/ *<meta property="og:image:(width|height)"[^>]+>/g, '');
+  }
   if (page.title) {
     const title = escape(page.title);
     out = swap(out, /(<title>)[^<]*(<\/title>)/, title);

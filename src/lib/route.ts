@@ -19,7 +19,7 @@ export const pages: Page[] = [
     target: 'projects',
     description: 'Explore TraceDesk, Soundrift, Permission-Aware RAG, LLM Arena and Smart Intruder through interactive demos, plus NSUT Genie and Muscle Torture Fitness.',
   },
-  ...projects.map((p) => ({ path: `/projects/${p.id}`, target: p.id, title: `${p.name} | Nishant Raj`, description: p.lead })),
+  ...projects.map((p) => ({ path: `/projects/${p.id}`, target: p.id, title: `${p.name} – ${p.topic} | Nishant Raj`, description: p.lead })),
   {
     path: '/results',
     target: 'results',

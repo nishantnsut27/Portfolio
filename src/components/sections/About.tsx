@@ -31,10 +31,10 @@ export const About = () => (
     <div className="about-words">
       <h2>About me</h2>
       <p className="lead">
-        I’m Nishant Raj, a full-stack developer studying electronics at Netaji Subhas University of Technology (NSUT Delhi). For a college project, my team and I built a camera that sends a photo to a phone when it detects motion.
+        I’m Nishant Raj, a full-stack developer studying electronics at Netaji Subhas University of Technology (NSUT Delhi). For a college project, my team and I built <a href="/projects/smart-intruder/">Smart Intruder</a>, a camera that sends a photo to a phone when it detects motion.
       </p>
       <p>
-        These days I spend more time writing software. I built TraceDesk to track down errors across services, and a teammate and I built NSUT Genie
+        These days I spend more time writing software. I built <a href="/projects/tracedesk/">TraceDesk</a> to track down errors across services, and a teammate and I built <a href="/projects/nsut-genie/">NSUT Genie</a>
         to keep our timetables and campus notices in one place.
       </p>
     </div>

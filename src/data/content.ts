@@ -22,6 +22,7 @@ export type Project = {
   name: string;
   /** Caption in the project index. */
   short: string;
+  topic: string;
   /** The sentence under the project name. */
   lead: string;
   /** What was built and what was measured. */
@@ -40,8 +41,9 @@ export const projects: Project[] = [
   {
     id: 'tracedesk',
     name: 'TraceDesk',
+    topic: 'AI Log Analysis',
     short: 'Find the failing service and test a fix.',
-    lead: 'Trace a request across services to find the log entry that explains why it failed.',
+    lead: 'Investigate Sentry errors and log files with TraceDesk. Follow a failed checkout across services and test a fix against the logs.',
     notes: [
       'I built TraceDesk to investigate errors from Sentry or a raw log file. Each finding in the report links back to the log line I used to verify it.',
       'By my own timing, investigating a failure takes 60–70% less time, and a finished report arrives in 3–5 minutes.',
@@ -64,8 +66,9 @@ export const projects: Project[] = [
   {
     id: 'soundrift',
     name: 'Soundrift',
+    topic: 'Offline Music Player',
     short: 'Cut the connection and hear how long the music lasts.',
-    lead: 'Soundrift saves audio ahead of time so playback can continue when your connection drops.',
+    lead: 'Soundrift caches audio for offline playback. Try the interactive demo to see how long music keeps playing when the network drops.',
     notes: [
       'Upcoming tracks are saved ahead of time by a service worker, which can also seek inside a saved song with no connection at all.',
       'More than 50 people have used it, for over 5,000 plays. Playback starts in under 2 seconds, and caching cut requests to the music provider by 30–40%.',
@@ -88,8 +91,9 @@ export const projects: Project[] = [
   {
     id: 'permission-aware-rag',
     name: 'Permission-Aware RAG',
+    topic: 'Document Search',
     short: 'Switch accounts to see which sources you can access.',
-    lead: 'This assistant checks which documents you can open before it searches for an answer.',
+    lead: 'See how role-based access changes which documents a retrieval-augmented generation (RAG) assistant can search and cite.',
     notes: [
       'Filtering the final answer would still let the model see private documents. I check access before the search, again on the results and once more before sending passages to the model.',
       'In the published evaluation, the right passage was among the top five results 88% of the time, over 63 sample documents.',
@@ -113,8 +117,9 @@ export const projects: Project[] = [
   {
     id: 'llm-arena',
     name: 'LLM Arena',
+    topic: 'AI Model Comparison',
     short: 'Compare three replies and vote for the best one.',
-    lead: 'I built LLM Arena to compare how three models answer the same question. You can time them and vote for the best answer.',
+    lead: 'Compare responses from three language models, measure sequential and parallel response times, and vote for the clearest answer.',
     notes: [
       'Each answer streams on its own, so a slow model never holds up a fast one, and a failed one can be retried without losing the rest. Votes feed a public leaderboard.',
       'The repository has a benchmark you can run. With three simulated providers, the last answer arrives after 1,509 ms in series and 701 ms in parallel.',
@@ -138,8 +143,9 @@ export const projects: Project[] = [
   {
     id: 'smart-intruder',
     name: 'Smart Intruder',
+    topic: 'ESP32-CAM Motion Alerts',
     short: 'Test what triggers the motion sensor.',
-    lead: 'A motion sensor, a buzzer and a tiny camera that photographs whoever walks in and sends the picture to a phone.',
+    lead: 'Explore our ESP32-CAM motion detector. Try the kitchen simulation to see how a PIR sensor triggers a photo and a phone alert.',
     notes: [
       'A college team project on an ESP32-CAM. Motion raises an interrupt, the buzzer sounds for two seconds, the flash fires for 150 milliseconds, and the photo goes out over HTTPS.',
       'The whole firmware is one Arduino sketch.',
@@ -152,8 +158,9 @@ export const projects: Project[] = [
   {
     id: 'nsut-genie',
     name: 'NSUT Genie',
+    topic: 'Campus Timetables and Notices',
     short: 'Check class schedules and campus notices.',
-    lead: 'A teammate and I built NSUT Genie to bring class schedules, notices, exam updates and a campus map together for NSUT students.',
+    lead: 'A teammate and I built NSUT Genie so students at NSUT Delhi can check class schedules, exam updates, notices and a campus map.',
     notes: [],
     details: [],
     stack: 'JavaScript, TypeScript, PostgreSQL',
@@ -164,8 +171,9 @@ export const projects: Project[] = [
   {
     id: 'muscle-torture',
     name: 'Muscle Torture Fitness',
+    topic: 'Gym Website',
     short: 'Compare gym plans and meet the trainers.',
-    lead: 'I built a site where visitors can compare membership plans, meet the trainers and contact the gym on WhatsApp.',
+    lead: 'Compare membership plans, meet trainers and contact the gym on WhatsApp through this React and TypeScript website.',
     notes: [],
     details: [],
     stack: 'React, TypeScript, Tailwind CSS',
