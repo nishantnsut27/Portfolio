@@ -31,7 +31,7 @@ export const About = () => (
     <div className="about-words">
       <h2>About me</h2>
       <p className="lead">
-        I’m a final-year electronics student at NSUT Delhi. For a college project, my team and I built a camera that sends a photo to a phone when it detects motion.
+        I’m Nishant Raj, a full-stack developer studying electronics at Netaji Subhas University of Technology (NSUT Delhi). For a college project, my team and I built a camera that sends a photo to a phone when it detects motion.
       </p>
       <p>
         These days I spend more time writing software. I built TraceDesk to track down errors across services, and a teammate and I built NSUT Genie

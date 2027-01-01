@@ -11,7 +11,8 @@ export const pages: Page[] = [
   {
     path: '/',
     target: 'top',
-    description: `${about} Explore seven projects, including five interactive demos.`,
+    title: 'Nishant Raj | Full-Stack Developer & Applied AI | NSUT Delhi',
+    description: 'Nishant Raj is a full-stack developer and electronics student at NSUT Delhi. Explore his work in applied AI, web development and embedded systems.',
   },
   {
     path: '/projects',
