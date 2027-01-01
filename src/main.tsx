@@ -1,4 +1,4 @@
-import { updateDelhiSky } from './lib/delhiSky';
+import { skyPreview, updateDelhiSky } from './lib/delhiSky';
 import { StrictMode } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import App from './App';
@@ -8,7 +8,7 @@ import './index.css';
 import './components/demos/demos.css';
 import './components/scrollbar.css';
 
-updateDelhiSky(Date.now(), import.meta.env.DEV ? new URLSearchParams(location.search).get('sky') ?? undefined : undefined);
+updateDelhiSky(Date.now(), skyPreview(location.search, import.meta.env.DEV));
 const root = document.getElementById('root')!;
 const page = findPage(window.location.pathname);
 const project = projects.find(p => p.id === page?.target);

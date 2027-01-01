@@ -1,12 +1,12 @@
 // Writes the rendered page into dist so it can be read without JavaScript. Every address gets a file
 // with its own description and preview text, so /about works on a plain static host.
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { updateDelhiSky, pages, render, projects, person, portrait } from '../dist-ssr/entry-server.js';
+import { skyPreview, updateDelhiSky, pages, render, projects, person, portrait } from '../dist-ssr/entry-server.js';
 
 const dist = new URL('../dist/', import.meta.url);
 const shell = (await readFile(new URL('index.html', dist), 'utf8')).replace(
   '</head>',
-  () => `<script>(${updateDelhiSky})(Date.now())</script></head>`,
+  () => `<script>(${updateDelhiSky})(Date.now(), (${skyPreview})(location.search))</script></head>`,
 );
 if (!shell.includes('<!--app-->')) throw new Error('dist/index.html has no <!--app--> marker');
 

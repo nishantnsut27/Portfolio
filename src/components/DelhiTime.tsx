@@ -1,4 +1,4 @@
-import { updateDelhiSky } from '@/lib/delhiSky';
+import { skyPreview, updateDelhiSky } from '@/lib/delhiSky';
 import { useEffect, useState } from 'react';
 
 const formatter = new Intl.DateTimeFormat('en-IN', {
@@ -8,7 +8,7 @@ const formatter = new Intl.DateTimeFormat('en-IN', {
 export const DelhiTime = () => {
   const [time, setTime] = useState('');
   useEffect(() => {
-    const preview = import.meta.env.DEV ? new URLSearchParams(location.search).get('sky') ?? undefined : undefined;
+    const preview = skyPreview(location.search, import.meta.env.DEV);
     const cycling = preview === 'cycle' || preview === 'moon-cycle';
     const root = document.documentElement;
     root.toggleAttribute('data-cycle', cycling);

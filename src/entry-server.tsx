@@ -3,7 +3,7 @@ import { renderToString } from 'react-dom/server';
 import App from './App';
 import { projects } from './data/content';
 
-export { updateDelhiSky } from './lib/delhiSky';
+export { skyPreview, updateDelhiSky } from './lib/delhiSky';
 export { person, projects } from './data/content';
 export { default as portrait } from './assets/nishant-transparent.webp';
 export { pages } from './lib/route';

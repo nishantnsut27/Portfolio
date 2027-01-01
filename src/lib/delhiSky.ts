@@ -1,5 +1,11 @@
 export type Sky = 'sunrise' | 'day' | 'sunset' | 'night';
 
+// Shared by the prerendered head and the live clock.
+export function skyPreview(search: string, development = false) {
+  const mode = new URLSearchParams(search).get('sky');
+  return mode === 'cycle' || development ? mode ?? undefined : undefined;
+}
+
 // The static build runs the same self-contained calculation in <head> to
 // choose the first background before the stylesheets and React render.
 export function updateDelhiSky(timestamp: number, preview?: string) {
