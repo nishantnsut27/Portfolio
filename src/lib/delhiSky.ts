@@ -1,4 +1,4 @@
-export type Sky = 'sunrise' | 'day' | 'sunset' | 'night';
+export type Sky = 'sunrise' | 'morning' | 'day' | 'afternoon' | 'sunset' | 'night';
 
 // Shared by the prerendered head and the live clock.
 export function skyPreview(search: string, development = false) {
@@ -54,9 +54,12 @@ export function updateDelhiSky(timestamp: number, preview?: string) {
   const noon = 720 - midday.hour / rad * 4;
   const rise = noon - midday.crossing / rad * 4;
   const set = noon + midday.crossing / rad * 4;
-  const sample: Record<string, number> = { sunrise: rise + 12, day: noon, sunset: set - 14, night: 21 * 60 };
+  const sample: Record<Sky, number> = {
+    sunrise: rise + 12, morning: rise + (set - rise) * .2, day: noon,
+    afternoon: set - (set - rise) * .2, sunset: set - 14, night: 21 * 60,
+  };
   const minute = preview === 'cycle' || preview === 'moon-cycle' ? rise - 65 + (performance.now() / 50) % 1440
-    : preview && Object.hasOwnProperty.call(sample, preview) ? sample[preview] : (timestamp - midnight) / 60000;
+    : preview && Object.hasOwnProperty.call(sample, preview) ? sample[preview as Sky] : (timestamp - midnight) / 60000;
   const time = midnight + minute * 60000;
   const d = (time - epoch) / msDay;
   const sun = solar(d);
@@ -68,22 +71,43 @@ export function updateDelhiSky(timestamp: number, preview?: string) {
 
   // Twilight depends on the Sun's elevation, including below the skyline.
   const altitude = daylight.altitude / rad;
-  const fade = (lo: number, hi: number) => {
-    const t = clamp((altitude - lo) / (hi - lo));
+  const fade = (lo: number, hi: number, value = altitude) => {
+    const t = clamp((value - lo) / (hi - lo));
     return t * t * (3 - 2 * t);
   };
   const darkness = 1 - fade(-10, -1);
   const brightness = fade(5, 18);
   const twilight: Sky = daylight.hour < 0 ? 'sunrise' : 'sunset';
-  const from: Sky = darkness === 1 ? 'night' : brightness === 1 ? 'day' : twilight;
-  const to = from !== twilight ? '' : darkness ? 'night' : brightness ? 'day' : '';
-  const mix = to ? darkness || brightness : 0;
+  const shoulder = daylight.hour < 0 ? 'morning' : 'afternoon';
+  // Use the fraction of the solar arc so the midday scene also appears in winter.
+  const middayLight = fade(.58, .86, daylight.height);
+  let from: Sky = twilight;
+  let to: Sky | '' = '';
+  let mix = 0;
+  if (darkness === 1) {
+    from = 'night';
+  } else if (darkness > 0) {
+    to = 'night';
+    mix = darkness;
+  } else if (brightness < 1) {
+    if (brightness > 0) to = shoulder;
+    mix = brightness;
+  } else if (middayLight === 1) {
+    from = 'day';
+  } else {
+    from = shoulder;
+    if (middayLight > 0) to = 'day';
+    mix = middayLight;
+  }
   const phase = to && mix >= .5 ? to : from;
   const root = document.documentElement;
   if (root.dataset.sky !== phase) {
     root.dataset.sky = phase;
     const theme = document.querySelector('meta[name="theme-color"]');
-    const colors = { night: '#130015', sunrise: '#e7c2f4', day: '#def8db', sunset: '#ffbe9e' };
+    const colors: Record<Sky, string> = {
+      night: '#130015', sunrise: '#e7c2f4', morning: '#ffe7a8',
+      day: '#def8db', afternoon: '#ffc18a', sunset: '#ffbe9e',
+    };
     if (!location.pathname.startsWith('/projects/')) theme?.setAttribute('content', colors[phase]);
   }
   if (root.dataset.from !== from) root.dataset.from = from;
@@ -92,6 +116,10 @@ export function updateDelhiSky(timestamp: number, preview?: string) {
     const css = value.toFixed(5);
     if (root.style.getPropertyValue(key) !== css) root.style.setProperty(key, css);
   };
+  // Both daylight gradients fade out completely at night.
+  const highSun = fade(8, 25) * daylight.height;
+  setVar('--zenith', highSun * (.32 + .68 * middayLight));
+  setVar('--low-sun', (1 - darkness) * (1 - highSun));
   setVar('--blend', mix);
   setVar('--darkness', darkness);
   const glow = 1 - darkness - brightness;

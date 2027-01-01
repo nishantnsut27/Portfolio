@@ -89,12 +89,15 @@ export const Hero = () => (
   <section id="top" className="hero" tabIndex={-1}>
     <div className="skyline" aria-hidden="true">
       <div className="scene at-sunrise" />
+      <div className="scene at-morning" />
       <div className="scene at-day" />
+      <div className="scene at-afternoon" />
       <div className="scene at-sunset" />
       <div className="scene at-night" />
       <div className="air"><i /><i /><i /></div>
       <div className="windows"><i /><i /><i /></div>
     </div>
+    <div className="live-sky" aria-hidden="true" />
     <div className="orbit" aria-hidden="true">
       <i className="solar-disc" />
       <i className="moon-disc" />

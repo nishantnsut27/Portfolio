@@ -1,30 +1,66 @@
 /* Background art is requested only for the current size and lighting.
-   A second layer is painted at the four twilight transitions. */
+   A second layer is painted only while two adjacent scenes overlap. */
 :root { --sky-color: #ffbe9e; --sky-shadow: #f0825f; --darkness: 0; }
 [data-sky='sunrise'] { --sky-color: #e7c2f4; --sky-shadow: #ef95b7; }
+[data-sky='morning'] { --sky-color: #def8db; --sky-shadow: #f4c478; }
+[data-sky='afternoon'] { --sky-color: #def8db; --sky-shadow: #ef9e6a; }
 [data-sky='day'] { --sky-color: #def8db; --sky-shadow: #a8d79b; }
 [data-sky='night'] { --sky-color: #130015; --sky-shadow: #b43b58; }
 /* Blend the exposed sky along with the city when two paintings overlap. */
 [data-from='sunrise'] { --base-sky: #e7c2f4; }
 [data-from='sunset'] { --base-sky: #ffbe9e; }
 [data-to='night'] { --next-sky: #130015; }
-[data-to='day'] { --next-sky: #def8db; }
-[data-to='night'], [data-to='day'] {
+[data-from='morning'], [data-from='afternoon'] { --base-sky: #def8db; }
+[data-to='morning'], [data-to='day'], [data-to='afternoon'] { --next-sky: #def8db; }
+[data-to]:not([data-to='']) {
   --sky-color: color-mix(in srgb, var(--base-sky), var(--next-sky) calc(100% * var(--blend)));
 }
 .hero .skyline { position: absolute; inset: auto 0 0; height: 100%; z-index: -2; }
 .scene, .air { position: absolute; inset: 0; }
 .scene { display: none; background: var(--art) center bottom / 100% 100% no-repeat; }
 .at-sunrise { --art: url('../assets/delhi-sunrise.webp'); }
-.at-day { --art: url('../assets/delhi-day.webp'); }
+.at-morning, .at-day, .at-afternoon { --art: url('../assets/delhi-day.webp'); }
 .at-sunset { --art: url('../assets/delhi-sunset.webp'); }
 .at-night { --art: url('../assets/delhi-night.webp'); }
 
+[data-from='morning'] .at-morning, [data-from='afternoon'] .at-afternoon,
 html:not([data-from]) .at-sunset, [data-from='night'] .at-night, [data-from='day'] .at-day,
 [data-from='sunrise'] .at-sunrise, [data-from='sunset'] .at-sunset { display: block; }
 [data-to='night'] .at-night, [data-to='day'] .at-day,
-[data-to='sunrise'] .at-sunrise, [data-to='sunset'] .at-sunset {
+[data-to='morning'] .at-morning, [data-to='afternoon'] .at-afternoon {
   display: block; z-index: 1; opacity: var(--blend);
+}
+
+/* Reuse the daytime city artwork so buildings stay still during the fade.
+   The two cloud banks and directional lighting change with the sun. */
+.at-morning::after, .at-afternoon::after {
+  content: ''; position: absolute; inset: 0;
+  background: var(--clouds) var(--bank) / clamp(120px, 27vw, 660px) auto no-repeat,
+    var(--sunlight), var(--tint);
+  mask-image: linear-gradient(transparent, black 22% 48%, #0008 67%, transparent 88%);
+}
+.at-morning {
+  --clouds: url('../assets/delhi-morning.svg');
+  --bank: right 26%;
+  --sunlight: radial-gradient(ellipse 58% 44% at 19% 40%, #fff9c49e, #ffda784d 55%, transparent);
+  --tint: linear-gradient(transparent, #ffedb36b 53%, #ffb55836 77%, transparent);
+}
+.at-afternoon {
+  --clouds: url('../assets/delhi-afternoon.svg');
+  --bank: left 32%;
+  --sunlight: radial-gradient(ellipse 59% 47% at 81% 40%, #ffed9cb3, #ffab4e66 56%, transparent);
+  --tint: linear-gradient(transparent, #ffa17080 49%, #f46c433d 78%, #5b294436);
+}
+
+/* Daylight only. Leave the original night panorama and moon glow untouched. */
+.hero .live-sky {
+  position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  mask-image: linear-gradient(black 0 29%, transparent 71%);
+  background:
+    radial-gradient(ellipse 44% 54% at calc(6% + var(--sun-path) * 88%) 42%,
+      rgb(255 218 138 / calc(.72 * var(--low-sun))), transparent),
+    linear-gradient(rgb(65 162 236 / calc(.78 * var(--zenith))), #a5eff600 82%),
+    linear-gradient(rgb(255 146 122 / calc(.46 * var(--low-sun))), transparent 70%);
 }
 
 /* Local sky gradients behind the moving discs, aligned to the paintings. */
@@ -32,7 +68,7 @@ html:not([data-from]) .at-sunset, [data-from='night'] .at-night, [data-from='day
   content: ''; position: absolute; inset: 0;
   mask-image: radial-gradient(ellipse var(--patch), black 60%, transparent);
 }
-.at-day::before { content: none; }
+.at-day::before, .at-morning::before, .at-afternoon::before { content: none; }
 .at-sunrise::before {
   --patch: 2% 3.7% at 29.2% 71%;
   background: linear-gradient(#ffe8a5 68%, #ffe89c 71.4%, #ffbfc0 72.4%);
@@ -63,7 +99,6 @@ html:not([data-from]) .at-sunset, [data-from='night'] .at-night, [data-from='day
 .solar-disc {
   --path: var(--sun-path); --height: var(--altitude); --size: clamp(38px,3.8vw,82px);
   opacity: var(--sun-visible);
-  filter: drop-shadow(0 0 12px #ffdf7d) drop-shadow(0 0 24px #ffbc5199);
 }
 .solar-disc::after, .moon-disc::after {
   content: ''; display: block; position: absolute; inset: 0;
@@ -71,8 +106,9 @@ html:not([data-from]) .at-sunset, [data-from='night'] .at-night, [data-from='day
   clip-path: polygon(36% 0,64% 0,64% 4%,76% 4%,76% 10%,85% 10%,85% 16%,91% 16%,91% 24%,96% 24%,96% 36%,100% 36%,100% 64%,96% 64%,96% 76%,91% 76%,91% 84%,85% 84%,85% 90%,76% 90%,76% 96%,64% 96%,64% 100%,36% 100%,36% 96%,24% 96%,24% 90%,15% 90%,15% 84%,9% 84%,9% 76%,4% 76%,4% 64%,0 64%,0 36%,4% 36%,4% 24%,9% 24%,9% 16%,15% 16%,15% 10%,24% 10%,24% 4%,36% 4%);
 }
 .solar-disc::before {
-  content: ''; position: absolute; inset: -128%;
-  background: radial-gradient(#ffeb86ac, #ffdf6400 69%);
+  content: ''; position: absolute; inset: -115%;
+  background: radial-gradient(circle closest-side,
+    #fff2aca6 24%, #ffe49480 32%, #ffdf8438 50%, #ffdf840d 74%, #ffdf8400);
 }
 .moon-disc {
   --path: var(--lunar-path); --height: var(--moon-height); --size: clamp(30px,3.6vw,74px);
@@ -103,17 +139,19 @@ html:not([data-from]) .at-sunset, [data-from='night'] .at-night, [data-from='day
 .air i:nth-child(3) { width: 10%; left: 14%; top: 16%; opacity: .35; }
 @media (min-width: 500px) and (max-width: 1050px) {
   .at-sunrise { --art: url('../assets/delhi-sunrise-tablet.webp'); }
-  .at-day { --art: url('../assets/delhi-day-tablet.webp'); }
+  .at-morning, .at-day, .at-afternoon { --art: url('../assets/delhi-day-tablet.webp'); }
   .at-sunset { --art: url('../assets/delhi-sunset-tablet.webp'); }
   .at-night { --art: url('../assets/delhi-night-tablet.webp'); }
   .scene::before { content: none; }
   .home .hero .kite { left: 81%; top: 17%; }
 }
 @media (max-width: 499px) {
+  .at-morning { --bank: right 14%; }
+  .at-afternoon { --bank: left 15%; }
   .at-sunrise {
     --art: url('../assets/delhi-sunrise-mobile.webp');
   }
-  .at-day { --art: url('../assets/delhi-day-mobile.webp'); }
+  .at-morning, .at-day, .at-afternoon { --art: url('../assets/delhi-day-mobile.webp'); }
   .at-sunset {
     --art: url('../assets/delhi-mobile.webp');
   }
@@ -134,7 +172,7 @@ html:not([data-from]) .at-sunset, [data-from='night'] .at-night, [data-from='day
 [data-sky='night'] .hero .action-secondary { background: #30132b; color: #ffdfb7; }
 [data-sky='night'] .hero .action:hover { background: #ffe1a4; color: #36182c; }
 [data-sky='night'] .kite svg { filter: drop-shadow(0 0 6px #ff844e9c); }
-[data-sky='night'] .flock, [data-sky='day'] .lights { display: none; }
+[data-sky='night'] .flock, :is([data-sky='morning'], [data-sky='day'], [data-sky='afternoon']) .lights { display: none; }
 
 .windows, .starlight { opacity: var(--darkness); }
 .windows, .starlight {
@@ -218,7 +256,7 @@ html:not([data-from]) .at-sunset, [data-from='night'] .at-night, [data-from='day
     1.4% { opacity: .9; }
     6% { opacity: 0; transform: translateX(14vw) scaleX(1); }
   }
-  @keyframes radiance { to { transform: scale(1.12); opacity: .64; } }
+  @keyframes radiance { to { transform: scale(1.06); opacity: .84; } }
 }
 
 @media (min-width: 1051px) {
