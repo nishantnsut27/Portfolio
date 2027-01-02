@@ -1,46 +1,42 @@
-import { Portrait } from '@/components/Portrait';
-
-const past = [
-  {
-    when: '2023 – 2027',
-    what: 'B.Tech in Electronics and Communication, NSUT Delhi',
-    note: 'I lead public relations for Moksha, NSUT’s annual festival.',
-  },
-  {
-    when: '2015 – 2022',
-    what: 'Jawahar Navodaya Vidyalaya, Jaffarpur Kalan',
-    note: 'I studied here from Class 6 through Class 12.',
-  },
-];
-
-const EducationTimeline = () => (
-  <ol className="past" aria-label="Education">
-    {past.map(({ when, what, note }) => (
-      <li key={what}>
-        <p className="when">{when}</p>
-        <h4>{what}</h4>
-        <p>{note}</p>
-      </li>
-    ))}
-  </ol>
-);
-
-export const About = () => (
-  <section id="about" className="about" tabIndex={-1}>
-    <Portrait />
-    <div className="about-words">
-      <h2>About me</h2>
-      <p className="lead">
-        I’m Nishant Raj, a full-stack developer studying electronics at Netaji Subhas University of Technology (NSUT Delhi). For a college project, my team and I built <a href="/projects/smart-intruder/">Smart Intruder</a>, a camera that sends a photo to a phone when it detects motion.
-      </p>
-      <p>
-        These days I spend more time writing software. I built <a href="/projects/tracedesk/">TraceDesk</a> to track down errors across services, and a teammate and I built <a href="/projects/nsut-genie/">NSUT Genie</a>
-        to keep our timetables and campus notices in one place.
-      </p>
-    </div>
-    <div className="education">
-      <h3>Education</h3>
-      <EducationTimeline />
-    </div>
-  </section>
-);
+import { useRef } from 'react';
+import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from 'framer-motion';
+import { ArrowUpRight } from 'lucide-react';
+import { Reveal } from '@/components/common/Reveal';
+import { SectionHeading } from '@/components/common/SectionHeading';
+const words = 'I like understanding how things work. Then making them work better.'.split(' ');
+const StatementWord = ({ word, index, progress }: { word: string; index: number; progress: MotionValue<number> }) => {
+  const color = useTransform(progress, [index / words.length, (index + 1) / words.length], ['#87918a', '#f2f1eb']);
+  const reduced = useReducedMotion();
+  return <motion.span style={{ color: reduced ? '#f2f1eb' : color }}>{word}{' '}</motion.span>;
+};
+export const About = () => {
+  const statement = useRef<HTMLParagraphElement>(null);
+  const { scrollYProgress } = useScroll({ target: statement, offset: ['start 0.95', 'end 0.45'] });
+  return (
+    <section id="about" className="about dark-section section">
+      <div className="shell">
+        <SectionHeading title="The person behind the builds" number="02" />
+        <p ref={statement} className="about-statement">{words.map((word, index) => <StatementWord key={index} word={word} index={index} progress={scrollYProgress} />)}</p>
+        <div className="about-grid">
+          <Reveal kind="image" className="portrait-frame">
+            <img src="/assets/Nishant.png" alt="Nishant Raj" width="720" height="880" loading="lazy" />
+            <div className="portrait-caption mono"><span>NISHANT RAJ</span><span>NEW DELHI, IN</span></div>
+          </Reveal>
+          <Reveal className="about-copy">
+            <span className="eyebrow mono">A LITTLE CONTEXT</span>
+            <h3>An engineer by education.<br />A builder by instinct.</h3>
+            <p>I’m Nishant, a final-year Electronics & Communication student at Netaji Subhas University of Technology. My curiosity usually starts with a question: could this be simpler, smarter, or more useful?</p>
+            <p>That’s taken me from web applications and AI experiments to connected hardware. I enjoy the whole process — figuring out the problem, writing the code, and shaping an interface that makes sense.</p>
+            <p>Between builds, you’ll find me working through algorithms, exploring machine learning, and learning from the things that don’t work the first time.</p>
+            <dl className="about-facts">
+              <div><dt className="mono">BASED IN</dt><dd>New Delhi, India</dd></div>
+              <div><dt className="mono">CURRENT CHAPTER</dt><dd>B.Tech · NSUT · Class of 2027</dd></div>
+              <div><dt className="mono">LOOKING FOR</dt><dd>Internships & freelance projects</dd></div>
+            </dl>
+            <a className="text-link" href="#contact">Have something in mind? <ArrowUpRight size={18} /></a>
+          </Reveal>
+        </div>
+      </div>
+    </section>
+  );
+};

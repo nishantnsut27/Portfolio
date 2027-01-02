@@ -1,5 +1,0 @@
-/* Hide only the page scrollbar. Keep native scrolling and nested controls. */
-@media (forced-colors: none) {
-  html { scrollbar-width: none; }
-  html::-webkit-scrollbar { display: none; }
-}

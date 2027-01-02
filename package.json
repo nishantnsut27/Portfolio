@@ -5,18 +5,30 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs",
-    "preview": "vite preview",
-    "leetcode": "node scripts/update-leetcode.mjs"
+    "build": "tsc && vite build",
+    "preview": "vite preview"
   },
   "dependencies": {
     "@emailjs/browser": "^4.4.1",
+    "@react-three/drei": "^9.105.6",
+    "@react-three/fiber": "^8.15.19",
+    "clsx": "^2.1.1",
+    "framer-motion": "^11.0.12",
+    "lucide-react": "^0.451.0",
+    "maath": "^0.10.6",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react-dom": "^18.3.1",
+    "react-icons": "^5.5.0",
+    "react-parallax-tilt": "^1.7.310",
+    "react-vertical-timeline-component": "^3.5.3",
+    "recharts": "^3.8.1",
+    "tailwind-merge": "^2.5.3",
+    "three": "^0.161.0"
   },
   "devDependencies": {
     "@types/react": "^18.3.7",
     "@types/react-dom": "^18.3.2",
+    "@types/react-vertical-timeline-component": "^3.3.6",
     "@vitejs/plugin-react": "^4.2.1",
     "autoprefixer": "^10.4.20",
     "postcss": "^8.4.47",
