@@ -1,0 +1,28 @@
+/* --water is the height of the river; the sky and the city take the rest. lib/river reads the padding of .dawn-still. */
+.dawn {
+  --above: calc(142px + 18.2vw); --water: calc(86px + 5.8vw); --deep: #10191f;
+  position: relative; margin-top: -56px; overflow: clip; color: #f8f9f6; background: var(--deep); touch-action: pan-y;
+}
+.dawn-scene {
+  position: relative; height: calc(var(--above) + var(--water)); overflow: hidden;
+  background: linear-gradient(#16191b, #2c4458 14%, #7f9dac 40%, #f1cf9c calc(100% - var(--water)), #a98f77 0, var(--deep) 92%);
+}
+.dawn-scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; animation: dawn-in 0.5s; }
+@keyframes dawn-in { from { opacity: 0; } }
+.dawn-still { position: absolute; inset: 0; display: grid; align-items: end; padding: 0 var(--edge) var(--water); }
+/* The viewBox ends at the tail of the j. This drops it so the letters stand on the bank. */
+.dawn-still svg { display: block; width: 100%; transform: translateY(20.45%); fill: #fbf9f2; }
+.dawn-still circle { fill: #ee7a1f; }
+/* While the canvas is being prepared it is still night. */
+.is-waiting .dawn-scene { background: linear-gradient(#16191b, #1b293c 40%, #4a5974 calc(100% - var(--water)), #1b2836 0, var(--deep) 92%); }
+.is-waiting svg { fill: #b4c0ca; }
+.is-waiting circle { fill: #eef2f0; }
+
+.dawn-ground { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 30px; padding: 4px var(--edge) 8px; font-size: 16px; }
+.dawn-ground p { margin-right: auto; }
+.dawn-ground button:disabled { visibility: hidden; }
+.hindi { font: 400 26px/1 'Kalam', sans-serif; margin-right: 8px; color: #f2bd1d; }
+
+@media (max-width: 899px) {
+  .dawn { --edge: 20px; margin-top: -36px; }
+}

@@ -1,0 +1,113 @@
+.lc {
+  --lc-ink: var(--ink); --lc-soft: var(--soft); --lc-rule: #bd7e603d;
+  padding: clamp(38px, 4vw, 70px) var(--inset) 0; font-size: 16px; line-height: 1.45;
+}
+.lc-heading, .lc-stats, .lc-stats dl, .lc-activity summary, .lc-activity label {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 12px 22px;
+}
+.lc-heading, .lc-stats { justify-content: space-between; }
+.lc-heading h3 { font: 400 clamp(39px,4.2vw,66px)/1 var(--pixel); }
+.lc-stats-grid { display: grid; grid-template-columns: minmax(0, .78fr) minmax(0, 1.22fr); gap: 48px 7%; margin-block: 40px; }
+.lc h4 { font: 600 24px/1.15 var(--display); }
+.lc-total { margin: 8px 0; }
+.lc-total b { color: var(--accent-deep); font: 400 64px/.9 var(--pixel); margin-right: 6px; }
+.lc-levels { margin: 22px 0; display: grid; gap: 16px; }
+.lc-levels div { display: grid; grid-template-columns: 70px 1fr; align-items: center; }
+.lc-levels dd { display: flex; align-items: center; gap: 5px; }
+.lc-levels dd > span:last-child { min-width: 9.5ch; text-align: right; white-space: nowrap; }
+.lc-levels dd > span:first-child { flex: 1; height: 10px; background: #d994723d; margin-right: 10px; border-radius: 4px; }
+.lc-levels i { display: block; height: 100%; background: #438467; border-radius: inherit; }
+.lc-levels div:nth-child(2) i { background: #cf780e; }
+.lc-levels div:nth-child(3) i { background: #b43c50; }
+.lc-stats dl { font-size: 14px; color: var(--soft); gap: 14px; }
+.lc-stats dd { font-size: 16px; font-weight: 600; color: var(--ink); }
+.lc-stats dd span { color: var(--soft); font-weight: 400; }
+.lc-contests { display: flex; flex-direction: column; }
+.lc-plot polygon { fill: #dd82552b; }
+.lc-chart { position: relative; flex: 1; min-height: 160px; margin: 20px 10px 26px 44px; }
+.lc-line { position: absolute; left: -44px; right: -10px; height: 0; border-top: 1px solid var(--lc-rule); border-image: linear-gradient(90deg, transparent 44px, var(--lc-rule) 44px) 1; }
+.lc-line, .lc-tick { color: var(--lc-soft); font-size: 12px; line-height: 0; white-space: nowrap; }
+.lc-tick { position: absolute; top: calc(100% + 18px); transform: translateX(-50%); }
+.lc-plot { position: absolute; inset: 0; touch-action: pan-y; }
+.lc-plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.lc-plot polyline { fill: none; stroke: #a52934; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.lc-guide { position: absolute; inset-block: 0; border-left: 1px solid #a3a3a3; }
+.lc-dot { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; background: #a52934; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1px #a52934; }
+
+/* The range inputs carry the keyboard and screen reader; the pointer works on the marks beneath. */
+.lc-range { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
+.lc-plot:focus-within { outline: 2px solid var(--lc-ink); outline-offset: 6px; border-radius: 2px; }
+
+.lc-tip {
+  position: absolute; z-index: 3; width: max-content; padding: 6px 10px; transform: translate(-50%, 14px);
+  background: var(--lc-ink); color: #fff; font-size: 13px; line-height: 1.4; border-radius: 6px; pointer-events: none;
+}
+.lc-tip.is-above { transform: translate(-50%, calc(-100% - 14px)); }
+.lc-tip b, .lc-tip span { display: block; }
+
+
+.lc-year, .lc-heat-intro, .lc-lookup { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 24px; }
+.lc-activity summary { cursor: pointer; list-style: none; width: fit-content; gap: 2px 18px; margin-top: 10px; }
+.lc-activity summary::-webkit-details-marker { display: none; }
+.lc-toggle { display: inline-flex; align-items: center; gap: .25em; color: var(--accent); min-height: 44px; font-weight: 600; }
+.lc-toggle::after { content: ''; width: 8px; height: 8px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); margin-left: 7px; }
+.lc-activity details[open] .lc-toggle::after { transform: translateY(2px) rotate(225deg); }
+.lc-activity summary:hover .lc-toggle { color: var(--ink); }
+.lc-activity details:not([open]) .lc-toggle span:last-child, .lc-activity details[open] .lc-toggle span:first-child { display: none; }
+.lc-period, .lc-heat-intro { color: var(--soft); font-size: 14px; }
+.lc-heatmap { padding-block: 8px 12px; }
+.lc-heat-intro { justify-content: space-between; }
+.lc-scale { display: flex; gap: 4px; align-items: center; }
+.lc-scale i { width: 12px; height: 12px; border-radius: 3px; }
+[data-heat="0"] { background: #e3e5de; }
+[data-heat="1"] { background: #9be9a8; }
+[data-heat="2"] { background: #40c463; }
+[data-heat="3"] { background: #2b9e4b; }
+[data-heat="4"] { background: #176738; }
+.lc-weeks { display: grid; margin-top: 14px; gap: 3px; font-size: 12px; color: var(--soft); line-height: 1; }
+.lc-week, .lc-weekdays { display: grid; grid-template-columns: minmax(0,1fr); grid-template-rows: 18px repeat(7, 1fr); gap: 3px; min-width: 0; }
+.lc-week > span { width: max-content; align-self: center; }
+.lc-week:nth-last-child(-n+2) > span { justify-self: end; }
+.lc-weekdays { align-items: center; }
+.lc-weekdays span:nth-child(1) { grid-row: 3; }
+.lc-weekdays span:nth-child(2) { grid-row: 5; }
+.lc-weekdays span:nth-child(3) { grid-row: 7; }
+/* Keep blank cells at the ends of the year aligned with complete weeks. */
+.lc-week :is(button, i) { width: 100%; min-width: 0; min-height: 0; aspect-ratio: 1; max-height: 22px; }
+.lc-week button { position: relative; border-radius: 3px; cursor: pointer; }
+.lc-week button:is([aria-pressed=true],:hover,:focus-visible) { outline: 2px solid var(--ink); outline-offset: 1px; }
+.lc-week button:is(:hover,:focus-visible)::after {
+  content: attr(aria-label); position: absolute; bottom: calc(100% + 8px); z-index: 3;
+  left: var(--tip-anchor); transform: translateX(calc(-1 * var(--tip-anchor))); padding: 8px 10px; border-radius: 7px;
+  background: var(--ink); color: var(--board); font-size: 13px; white-space: nowrap; pointer-events: none;
+}
+.lc-lookup { margin-top: 20px; gap: 10px 16px; }
+.lc-lookup label { gap: 10px; }
+.lc-lookup input { padding: 8px; min-height: 44px; background: var(--board); border: 1px solid var(--soft); border-radius: 8px; }
+.lc-lookup [role=status] { font-weight: 600; }
+.lc-foot { margin-top: 12px; font-size: 14px; color: var(--soft); }
+@media (max-width: 969px) {
+  .lc-stats-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 559px) {
+  .lc-heading .action { font-size: 15px; }
+  .lc-year { gap: 8px 16px; }
+  .lc-year > span:first-child { flex-basis: 100%; }
+  .lc-activity summary { gap: 0 14px; }
+  .lc-weeks, .lc-week, .lc-weekdays { gap: 2px; }
+  .lc-tick { font-size: 11px; }
+  .lc-levels dd > span:last-child { font-size: 15px; }
+  .lc-stats dl { gap: 8px 16px; }
+}
+
+.lc-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
+.lc-refresh {
+  display: inline-grid; place-items: center; width: 40px; height: 40px; color: var(--ink);
+  border: 0; border-radius: 50%; background: transparent; cursor: pointer;
+}
+.lc-refresh:hover, .lc-refresh:focus-visible { background: var(--lc-rule); }
+.lc-refresh:disabled { cursor: wait; }
+@media (prefers-reduced-motion: no-preference) {
+  .lc-refresh:disabled svg { animation: lc-spin 1s linear infinite; }
+}
+@keyframes lc-spin { to { transform: rotate(360deg); } }

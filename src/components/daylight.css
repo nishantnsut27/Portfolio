@@ -1,0 +1,336 @@
+/* Background art is requested only for the current size and lighting.
+   A second layer is painted only while two adjacent scenes overlap. */
+:root { --sky-color: #ffbe9e; --sky-shadow: #f0825f; --darkness: 0; }
+[data-sky='sunrise'] { --sky-color: #e7c2f4; --sky-shadow: #ef95b7; }
+[data-sky='morning'] { --sky-color: #def8db; --sky-shadow: #f4c478; }
+[data-sky='afternoon'] { --sky-color: #def8db; --sky-shadow: #ef9e6a; }
+[data-sky='day'] { --sky-color: #def8db; --sky-shadow: #a8d79b; }
+[data-sky='night'] { --sky-color: #130015; --sky-shadow: #b43b58; }
+/* Blend the exposed sky along with the city when two paintings overlap. */
+[data-from='sunrise'] { --base-sky: #e7c2f4; }
+[data-from='sunset'] { --base-sky: #ffbe9e; }
+[data-to='night'] { --next-sky: #130015; }
+[data-from='morning'], [data-from='afternoon'] { --base-sky: #def8db; }
+[data-to='morning'], [data-to='day'], [data-to='afternoon'] { --next-sky: #def8db; }
+[data-to]:not([data-to='']) {
+  --sky-color: color-mix(in srgb, var(--base-sky), var(--next-sky) calc(100% * var(--blend)));
+}
+.hero .skyline { position: absolute; inset: auto 0 0; height: 100%; z-index: -2; }
+.scene, .air { position: absolute; inset: 0; }
+.scene { display: none; background: var(--art) center bottom / 100% 100% no-repeat; }
+.at-sunrise { --art: url('../assets/delhi-sunrise.webp'); }
+.at-morning, .at-day, .at-afternoon { --art: url('../assets/delhi-day.webp'); }
+.at-sunset { --art: url('../assets/delhi-sunset.webp'); }
+.at-night { --art: url('../assets/delhi-night.webp'); }
+
+[data-from='morning'] .at-morning, [data-from='afternoon'] .at-afternoon,
+html:not([data-from]) .at-sunset, [data-from='night'] .at-night, [data-from='day'] .at-day,
+[data-from='sunrise'] .at-sunrise, [data-from='sunset'] .at-sunset { display: block; }
+[data-to='night'] .at-night, [data-to='day'] .at-day,
+[data-to='morning'] .at-morning, [data-to='afternoon'] .at-afternoon {
+  display: block; z-index: 1; opacity: var(--blend);
+}
+
+/* Reuse the daytime city artwork so buildings stay still during the fade.
+   The two cloud banks and directional lighting change with the sun. */
+.at-morning::after, .at-afternoon::after {
+  content: ''; position: absolute; inset: 0;
+  background: var(--clouds) var(--bank) / clamp(120px, 27vw, 660px) auto no-repeat,
+    var(--sunlight), var(--tint);
+  mask-image: linear-gradient(transparent, black 22% 48%, #0008 67%, transparent 88%);
+}
+.at-morning {
+  --clouds: url('../assets/delhi-morning.svg');
+  --bank: right 26%;
+  --sunlight: radial-gradient(ellipse 58% 44% at 19% 40%, #fff9c49e, #ffda784d 55%, transparent);
+  --tint: linear-gradient(transparent, #ffedb36b 53%, #ffb55836 77%, transparent);
+}
+.at-afternoon {
+  --clouds: url('../assets/delhi-afternoon.svg');
+  --bank: left 32%;
+  --sunlight: radial-gradient(ellipse 59% 47% at 81% 40%, #ffed9cb3, #ffab4e66 56%, transparent);
+  --tint: linear-gradient(transparent, #ffa17080 49%, #f46c433d 78%, #5b294436);
+}
+
+/* Daylight only. Leave the original night panorama and moon glow untouched. */
+.hero .live-sky {
+  position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  mask-image: linear-gradient(black 0 29%, transparent 71%);
+  background:
+    radial-gradient(ellipse 44% 54% at calc(6% + var(--sun-path) * 88%) 42%,
+      rgb(255 218 138 / calc(.72 * var(--low-sun))), transparent),
+    linear-gradient(rgb(65 162 236 / calc(.78 * var(--zenith))), #a5eff600 82%),
+    linear-gradient(rgb(255 146 122 / calc(.46 * var(--low-sun))), transparent 70%);
+}
+
+/* Local sky gradients behind the moving discs, aligned to the paintings. */
+.scene::before {
+  content: ''; position: absolute; inset: 0;
+  mask-image: radial-gradient(ellipse var(--patch), black 60%, transparent);
+}
+.at-day::before, .at-morning::before, .at-afternoon::before { content: none; }
+.at-sunrise::before {
+  --patch: 2% 3.7% at 29.2% 71%;
+  background: linear-gradient(#ffe8a5 68%, #ffe89c 71.4%, #ffbfc0 72.4%);
+}
+.at-sunset::before {
+  --patch: 4% 7.2% at 72.8% 68.6%;
+  background: linear-gradient(#fdc471 61%,#ffc465 66%,#feb663 69%,#ffa56d 71.4%,#fc8876 72.5%, #e77d83 74%);
+}
+.at-night::before {
+  --patch: 3.8% 7.6% at 73.2% 57.1%;
+  background: linear-gradient(#200221 52%,#260526 56%,#2f082b 61%,#380d30 65%);
+}
+.air, .windows { z-index: 2; }
+/* Use the whole hero for both orbits, including the sky above the tablet artwork. */
+.hero .orbit {
+  position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  --apex: clamp(105px,7.8vw,159px);
+  --horizon: 71.4%; --rise-x: 6.8%; --travel: 86.4%; --lift: .31;
+  mask-image: linear-gradient(black 0 calc(var(--horizon) - .4%), transparent var(--horizon));
+}
+.orbit i {
+  position: absolute; display: block; aspect-ratio: 1; width: var(--size);
+  left: calc(var(--rise-x) + var(--travel) * var(--path));
+  --elevation: calc(var(--height) + var(--lift) * var(--height) * (1 - var(--height)));
+  top: calc(var(--horizon) + var(--size) / 2 - (var(--horizon) + var(--size) / 2 - var(--apex)) * var(--elevation));
+  transform: translate(-50%, -50%);
+}
+.solar-disc {
+  --path: var(--sun-path); --height: var(--altitude); --size: clamp(38px,3.8vw,82px);
+  opacity: var(--sun-visible);
+}
+.solar-disc::after, .moon-disc::after {
+  content: ''; display: block; position: absolute; inset: 0;
+  background: linear-gradient(#fffde2, #fff1a1 66%, #ffd268);
+  clip-path: polygon(36% 0,64% 0,64% 4%,76% 4%,76% 10%,85% 10%,85% 16%,91% 16%,91% 24%,96% 24%,96% 36%,100% 36%,100% 64%,96% 64%,96% 76%,91% 76%,91% 84%,85% 84%,85% 90%,76% 90%,76% 96%,64% 96%,64% 100%,36% 100%,36% 96%,24% 96%,24% 90%,15% 90%,15% 84%,9% 84%,9% 76%,4% 76%,4% 64%,0 64%,0 36%,4% 36%,4% 24%,9% 24%,9% 16%,15% 16%,15% 10%,24% 10%,24% 4%,36% 4%);
+}
+.solar-disc::before {
+  content: ''; position: absolute; inset: -115%;
+  background: radial-gradient(circle closest-side,
+    #fff2aca6 24%, #ffe49480 32%, #ffdf8438 50%, #ffdf840d 74%, #ffdf8400);
+}
+.moon-disc {
+  --path: var(--lunar-path); --height: var(--moon-height); --size: clamp(30px,3.6vw,74px);
+  opacity: var(--moon-visible);
+  filter: drop-shadow(0 0 7px #ffdfb999) drop-shadow(0 0 22px #f7bfb07a);
+}
+.moon-disc::after {
+  /* Small, stepped crater marks use the same pixels as the outline. */
+  background:
+    linear-gradient(#e6cfb6 0 0) 23% 31% / 12% 12%,
+    linear-gradient(#ead4bb 0 0) 35% 36% / 8% 10%,
+    linear-gradient(#e8cfb5 0 0) 76% 58% / 14% 11%,
+    linear-gradient(#eed8bf 0 0) 68% 69% / 11% 8%,
+    linear-gradient(#efdfca 0 0) 61% 18% / 7% 7%,
+    linear-gradient(#fffcef 0 54%, #fff4da 54% 78%, #ffe7c1 78% 90%, #f8d79f 90%);
+  background-repeat: no-repeat;
+}
+.air { overflow: hidden; opacity: calc(1 - var(--darkness)); }
+.air::before, .air::after { position: absolute; content: ''; inset: 40% 0 14%; }
+.air::before { background: radial-gradient(ellipse at 32% 68%,#fff7d56b,transparent 53%); opacity: var(--haze); }
+.air::after { background: radial-gradient(ellipse at 74% 60%,#ffc04752,transparent 47%); opacity: var(--warmth); }
+.air i {
+  position: absolute; background: linear-gradient(to bottom, #fffce7, #fff4d7ae);
+  width: 17%; aspect-ratio: 5; top: 24%; left: -3%; opacity: .5;
+  clip-path: polygon(0 90%,0 77%,9% 77%,9% 70%,17% 70%,17% 52%,23% 52%,23% 37%,29% 37%,29% 25%,36% 25%,36% 10%,49% 10%,49% 24%,56% 24%,56% 46%,60% 46%,60% 53%,67% 53%,67% 38%,78% 38%,78% 46%,81% 46%,81% 56%,85% 56%,85% 72%,91% 72%,91% 80%,96% 80%,96% 90%);
+}
+.air i:nth-child(2) { width: 12%; left: 80%; top: 41%; opacity: .36; }
+.air i:nth-child(3) { width: 10%; left: 14%; top: 16%; opacity: .35; }
+@media (min-width: 500px) and (max-width: 1050px) {
+  .at-sunrise { --art: url('../assets/delhi-sunrise-tablet.webp'); }
+  .at-morning, .at-day, .at-afternoon { --art: url('../assets/delhi-day-tablet.webp'); }
+  .at-sunset { --art: url('../assets/delhi-sunset-tablet.webp'); }
+  .at-night { --art: url('../assets/delhi-night-tablet.webp'); }
+  .scene::before { content: none; }
+  .home .hero .kite { left: 81%; top: 17%; }
+}
+@media (max-width: 499px) {
+  .at-morning { --bank: right 14%; }
+  .at-afternoon { --bank: left 15%; }
+  .at-sunrise {
+    --art: url('../assets/delhi-sunrise-mobile.webp');
+  }
+  .at-morning, .at-day, .at-afternoon { --art: url('../assets/delhi-day-mobile.webp'); }
+  .at-sunset {
+    --art: url('../assets/delhi-mobile.webp');
+  }
+  .at-night {
+    --art: url('../assets/delhi-night-mobile.webp');
+  }
+  .at-sunrise::before { --patch: 3.6% 1.8% at 26.8% 76.7%; background: linear-gradient(#fee8b4 75%, #ffebb0 76.5%, #ffcdaf 77.5%,#f0bcc7 78%); }
+  .at-sunset::before { --patch: 6.8% 3.6% at 56.5% 76%; background: linear-gradient(#fec87d 73%, #fdc473 75%,#feba73 76%,#fdad7a 77%,#fd9a8b 78%); }
+  .at-night::before { --patch: 7.5% 3.8% at 72.6% 52.3%; background: linear-gradient(#1b011d 50%, #21031f 52%,#240522 54%); }
+  .air i { width: 28%; }
+  .air i:nth-child(2) { width: 21%; }
+  .air i:nth-child(3) { width: 15%; }
+}
+[data-sky='night'] .home :is(.hero, .top) { color: #fff0d7; --accent: #ffbf7f; }
+[data-sky='night'] .home .top nav a:is(:focus-visible,:hover) { color: #ffad76; }
+[data-sky='night'] .hero .action { border-color: #ffcb94; box-shadow: 0 4px #b65657; }
+[data-sky='night'] .hero .action-primary { background: #ffb075; color: #36182c; }
+[data-sky='night'] .hero .action-secondary { background: #30132b; color: #ffdfb7; }
+[data-sky='night'] .hero .action:hover { background: #ffe1a4; color: #36182c; }
+[data-sky='night'] .kite svg { filter: drop-shadow(0 0 6px #ff844e9c); }
+[data-sky='night'] .flock, :is([data-sky='morning'], [data-sky='day'], [data-sky='afternoon']) .lights { display: none; }
+
+.windows, .starlight { opacity: var(--darkness); }
+.windows, .starlight {
+  display: block; position: absolute; inset: 0; pointer-events: none; container-type: size;
+}
+.starlight {
+  z-index: -1;
+  mask-image: radial-gradient(ellipse 30% 37% at 50% 35%, transparent 74%, black);
+}
+@media (max-width: 899px) {
+  .starlight { mask-image: radial-gradient(ellipse 54% 28% at 50% 35%, transparent 76%, black); }
+}
+/* Protect text over the midtones of the two twilight crossfades. */
+[data-to='night'] .home {
+  --twilight: clamp(0, min(6 * var(--darkness) - 1.9, 4.1 - 6 * var(--darkness)), 1);
+  --scrim: 255 241 215;
+}
+[data-to='night'][data-sky='night'] .home { --scrim: 25 3 24; }
+[data-to='night'] .home .hero::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(rgb(var(--scrim) / .22), transparent 22%),
+    radial-gradient(ellipse 50% 36% at 50% 38%, rgb(var(--scrim) / .25), transparent);
+  opacity: var(--twilight);
+}
+[data-to='night'] .home :is(.top nav, .hero-intro, .delhi, .hello) {
+  text-shadow: 0 0 5px rgb(var(--scrim) / var(--twilight));
+}
+.starlight i, .windows i {
+  position: absolute; left: 0; top: 0; width: 2px; height: 2px;
+  color: #fff3c4; filter: drop-shadow(0 0 3px currentColor);
+}
+.starlight i:first-child {
+  box-shadow: 8cqw 22cqh, 24cqw 32cqh, 35cqw 14cqh, 65cqw 60cqh,
+    89cqw 39cqh, 58cqw 12cqh, 78cqw 19cqh, 12cqw 52cqh;
+}
+.starlight i:nth-child(2) {
+  box-shadow: 4cqw 43cqh, 17cqw 17cqh, 28cqw 48cqh, 60cqw 5cqh,
+    67cqw 21cqh, 85cqw 47cqh, 76cqw 38cqh, 96cqw 14cqh;
+}
+.starlight i:last-of-type {
+  box-shadow: 6cqw 37cqh, 22cqw 56cqh, 29cqw 8cqh, 36cqw 61cqh,
+    81cqw 43cqh, 93cqw 27cqh, 70cqw 15cqh, 18cqw 31cqh;
+}
+/* These points follow actual windows and street lamps in each illustration. */
+.windows i { width: 3px; height: 3px; color: #ffce6f; filter: drop-shadow(0 0 5px #ff8237); }
+.windows i:first-child { box-shadow: 19.2cqw 81cqh 2px 1px, 37.9cqw 95cqh 2px 1px, 60.3cqw 82cqh 2px 1px, 70.9cqw 84cqh 2px 1px; }
+.windows i:nth-child(2) { box-shadow: 16.5cqw 70cqh 2px 1px, 32.3cqw 76.4cqh 2px 1px, 51cqw 91cqh 2px 1px, 66.3cqw 94cqh 2px 1px; }
+.windows i:last-child { box-shadow: 8cqw 77cqh 2px 1px, 35.4cqw 96cqh 2px 1px, 59.6cqw 77cqh 2px 1px, 74cqw 79.1cqh 2px 1px; }
+@media (max-width: 499px) {
+  .windows i:first-child { box-shadow: 23cqw 85cqh 1px, 51cqw 85.7cqh 1px, 71cqw 81.6cqh 1px; }
+  .windows i:nth-child(2) { box-shadow: 12cqw 76.2cqh 1px, 37cqw 92cqh 1px, 51cqw 82.1cqh 1px; }
+  .windows i:last-child { box-shadow: 34cqw 83.5cqh 1px, 47cqw 86.8cqh 1px, 61cqw 91cqh 1px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .starlight i { animation: twinkle 3.7s ease-in-out infinite alternate; }
+  .windows i { animation: twinkle 5.7s ease-in-out infinite alternate; }
+  :is(.starlight, .windows) i:nth-child(2) { animation-delay: -3.5s; animation-duration: 5.2s; }
+  :is(.starlight, .windows) i:last-of-type { animation-delay: -1.5s; animation-duration: 2.8s; }
+  @keyframes twinkle { from { opacity: .15; } to { opacity: .95; } }
+}
+
+.starlight b {
+  position: absolute; top: 14%; left: 27%; width: 96px; height: 2px;
+  opacity: 0; background: linear-gradient(90deg, transparent, #fff7dc);
+  rotate: 22deg; transform-origin: right; filter: drop-shadow(0 0 4px #ffc094);
+}
+@media (min-width: 500px) and (max-width: 1050px) {
+  .windows i:first-child { box-shadow: 22cqw 84cqh 2px, 50cqw 91cqh 2px, 67cqw 85cqh 2px; }
+  .windows i:nth-child(2) { box-shadow: 31cqw 83cqh 2px, 39cqw 87cqh 2px, 63cqw 94cqh 2px; }
+  .windows i:last-child { box-shadow: 16cqw 85cqh 2px, 55cqw 88cqh 2px, 49cqw 97cqh 2px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .air i { animation: drift 28s ease-in-out alternate infinite; }
+  .air i:nth-child(2) { animation-delay: -22s; animation-duration: 34s; }
+  .air i:nth-child(3) { animation-delay: -15s; animation-direction: alternate-reverse; }
+  .starlight b { animation: meteor 13s linear infinite 1s; }
+  .solar-disc::before { animation: radiance 5s ease-in-out alternate infinite; }
+  @keyframes drift { to { translate: 12vw -8px; } }
+  @keyframes meteor {
+    0% { transform: translateX(-14vw) scaleX(.1); }
+    1.4% { opacity: .9; }
+    6% { opacity: 0; transform: translateX(14vw) scaleX(1); }
+  }
+  @keyframes radiance { to { transform: scale(1.06); opacity: .84; } }
+}
+
+@media (min-width: 1051px) {
+  .home .hero {
+    min-height: min(100svh, clamp(650px, 52vw, 1020px));
+    padding-block: min(clamp(162px, 11.6vw, 236px), 23svh) min(18vw, 28svh);
+  }
+  .home .hero h1 { font-size: clamp(88px, min(10.9vw, 18svh), 218px); }
+  .home .hero .skyline { height: auto; aspect-ratio: 2; }
+  .home .hero .orbit { --horizon: calc(100% - 14.3vw); }
+  .hero .hello { width: fit-content; margin-inline: auto; }
+}
+@media (min-width: 1051px) and (max-height: 690px) {
+  .home .hero { padding-top: min(22svh, 142px); }
+  .home .hero h1 { margin-bottom: .08em; }
+  .home .hero-links { margin-top: 15px; }
+}
+@media (min-width: 500px) and (max-width: 1050px) {
+  .home .hero { padding-block: clamp(151px,16vw,174px) clamp(295px,40vw,424px); }
+  .home .hero .skyline { height: min(100vw, 112%); }
+  .hero .orbit { --horizon: calc(100% - min(21vw,23.52%)); --apex: 96px; --rise-x: 4.8%; --travel: 90.4%; --lift: .62; }
+  .home .hero h1 { font-size: clamp(89px,13vw,132px); }
+  .hero .flock { top: auto; bottom: min(32vw, 35%); }
+  .home .hero-intro { max-width: min(71vw,26em); }
+  .hero .orbit i { --size: clamp(31px,5vw,42px); }
+}
+@media (min-width: 500px) and (max-width: 1050px) and (max-height: 750px) {
+  .home .hero {
+    min-height: 100svh;
+    padding-block: min(23svh, 151px) min(31svh, 245px);
+  }
+  .home .hero h1 { font-size: clamp(74px, min(13vw, 16svh), 112px); }
+  .home .hero .skyline { height: auto; aspect-ratio: 1; }
+  .home .hero .orbit { --horizon: calc(100% - 21vw); }
+}
+@media (max-width: 499px) {
+  .hero .orbit { --horizon: calc(100% - min(46vw,23%)); }
+  .home .hero { padding-top: clamp(142px,18svh,190px); }
+  .hero .orbit i { --size: clamp(25px,7vw,33px); }
+  .home .hero h1 { font-size: 20.4vw; }
+  .home .hero-intro { width: min(76vw, 20em); }
+}
+@media (max-width: 499px) and (max-height: 700px) {
+  .home .hero {
+    min-height: 100svh;
+    padding-block: max(103px, 17svh) min(31svh, 210px);
+  }
+  .home .hero .skyline { height: auto; aspect-ratio: 1 / 2; }
+  .home .hero .orbit { --horizon: calc(100% - 46vw); }
+  .home .hero h1 { margin-block: .04em .12em; }
+  .home .hero-intro { width: min(83vw, 20em); font-size: 16px; }
+  .home .hero-links { margin-top: 15px; }
+}
+/* Narrow portrait views reserve the open strip above the domes for
+   the entire arc, clear of the name, contact links and the tower. */
+@media (max-width: 599px) {
+  .home .hero .orbit {
+    --apex: calc(var(--horizon) - min(29vw, 15%));
+    --rise-x: 21%; --travel: 55%; --lift: 0;
+  }
+  .home .hero .kite { top: 12%; left: 78%; }
+}
+@media (max-width: 899px) {
+  [data-cycle] .home .delhi {
+    display: block; position: absolute; top: 76px; left: var(--frame);
+    font-size: 0; font-weight: 400;
+  }
+  [data-cycle] .delhi svg { display: none; }
+  [data-cycle] .delhi span { margin: 0; font-size: 19px; }
+}
+
+@media (min-width: 1051px) {
+  .home .hero .kite { left: 74%; top: 34%; }
+}
+@media (max-width: 359px) {
+  .home .hero .action { padding-inline: 6px; }
+}

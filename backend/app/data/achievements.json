@@ -1,0 +1,58 @@
+[
+  {
+    "id": "kaggle-1",
+    "platform": "Kaggle",
+    "title": "Predicting Student Test Scores — reported rank 41 of 4,317 teams",
+    "description": "RMSE Top 1%. Target exam_score. Linear regression validation RMSE 8.87, not a leaderboard score. Also tried Random Forest. https://www.kaggle.com/competitions/playground-series-s6e1"
+  },
+  {
+    "id": "kaggle-2",
+    "platform": "Kaggle",
+    "title": "Predicting Heart Disease — reported rank 107 of 4,370 teams",
+    "description": "ROC-AUC Tried XGBoost, LightGBM, CatBoost and Random Forest with K-fold validation, feature engineering and tuning. https://www.kaggle.com/competitions/playground-series-s6e2"
+  },
+  {
+    "id": "kaggle-3",
+    "platform": "Kaggle",
+    "title": "Predict Customer Churn — reported rank 456 of 4,142 teams",
+    "description": "ROC-AUC https://www.kaggle.com/competitions/playground-series-s6e3"
+  },
+  {
+    "id": "kaggle-4",
+    "platform": "Kaggle",
+    "title": "Predicting Irrigation Need — reported rank 245 of 4,315 teams",
+    "description": "Balanced Accuracy https://www.kaggle.com/competitions/playground-series-s6e4"
+  },
+  {
+    "id": "kaggle-5",
+    "platform": "Kaggle",
+    "title": "Predicting F1 Pit Stops — reported rank 186 of 3,022 teams",
+    "description": "ROC-AUC https://www.kaggle.com/competitions/playground-series-s6e5"
+  },
+  {
+    "id": "kaggle-6",
+    "platform": "Kaggle",
+    "title": "March Machine Learning Mania 2026 — reported rank 1260 of 3,462 teams",
+    "description": "Brier score https://www.kaggle.com/competitions/march-machine-learning-mania-2026"
+  },
+  {
+    "id": "titanic",
+    "platform": "Kaggle",
+    "title": "Also reported participation in Titanic and Spaceship Titanic. Ranks unknown."
+  },
+  {
+    "id": "hackathon",
+    "title": "His team took third place (second runner-up) at an NSUT hackathon. Event name, year, team count and project are unconfirmed."
+  },
+  {
+    "id": "campus",
+    "title": "Reported campus activities",
+    "description": "Planning technical events at NSUT IIF. NPTEL preparation in Psychology of Learning and Responsible and Safe AI. No confirmed course certificates."
+  },
+  {
+    "id": "leetcode",
+    "platform": "LeetCode",
+    "title": "Snapshot on 2027-01-01 — 667 problems solved, contest rating 1762",
+    "description": "164 easy, 409 medium, 94 hard. 16 contests. Practices DSA in C++ including hash maps."
+  }
+]

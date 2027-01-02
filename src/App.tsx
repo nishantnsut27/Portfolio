@@ -1,38 +1,49 @@
-import { useEffect } from 'react';
-import { MotionConfig } from 'framer-motion';
-import { Navigation } from '@/components/layout/Navigation';
+import { DelhiTime } from '@/components/DelhiTime';
+import { Assistant } from '@/components/chat/Assistant';
+import { Logo } from '@/components/Logo';
+import { Backdrop } from '@/components/Backdrop';
 import { Hero } from '@/components/sections/Hero';
+import { Gallery } from '@/components/sections/Gallery';
+import { type Project } from '@/data/content';
+import { Work } from '@/components/sections/Work';
+import { Results } from '@/components/sections/Results';
 import { About } from '@/components/sections/About';
-import { Skills } from '@/components/sections/Skills';
-import { Analytics } from '@/components/sections/Analytics';
-import { Projects } from '@/components/sections/Projects';
-import { EducationTimeline } from '@/components/sections/EducationTimeline';
 import { Contact } from '@/components/sections/Contact';
-import { Footer } from '@/components/layout/Footer';
+import { useRoutes } from '@/lib/route';
 
-const App = () => {
-  useEffect(() => {
-    if (!window.location.hash) return;
-    const target = document.getElementById(window.location.hash.slice(1));
-    if (!target) return;
-    const frame = requestAnimationFrame(() => target.scrollIntoView({ behavior: 'instant' }));
-    return () => cancelAnimationFrame(frame);
-  }, []);
+const App = ({ project }: { project?: Project }) => {
+  useRoutes(project?.id);
+
   return (
-    <MotionConfig reducedMotion="user">
-      <a className="skip-link" href="#main">Skip to content</a>
-      <Navigation />
-      <main id="main">
-        <Hero />
-        <Projects />
-        <About />
-        <Skills />
-        <Analytics />
-        <EducationTimeline />
+    <div id="page-top" className={project ? "page" : "page home"}>
+      <Backdrop />
+      <a className="skip" href={project ? '#' + project.id : '/projects'}>
+        Skip to {project ? project.name : 'the projects'}
+      </a>
+      <header className="top">
+        <Logo />
+        <nav aria-label="Main">
+          <a href="/projects">Projects</a>
+          <a href="/results">Results</a>
+          <a href="/about">About</a>
+          <a href="/contact">Contact</a>
+        </nav>
+        <DelhiTime />
+      </header>
+      <main>
+        {project ? <Work project={project} /> : (
+          <>
+            <Hero />
+            <Gallery />
+            <Results />
+            <About />
+          </>
+        )}
         <Contact />
       </main>
-      <Footer />
-    </MotionConfig>
+      <Assistant />
+    </div>
   );
 };
+
 export default App;

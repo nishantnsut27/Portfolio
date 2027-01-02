@@ -1,0 +1,13 @@
+.backdrop {
+  position: fixed; inset: -10%; pointer-events: none; opacity: .05;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.83' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' opacity='.86' d='M0 0h160v160H0z'/%3E%3C/svg%3E");
+}
+@media (prefers-reduced-motion: no-preference) {
+  .backdrop { animation: paper-grain 6s steps(8) infinite; }
+  @keyframes paper-grain {
+    30% { transform: translate(3%, 2%); }
+    60% { transform: translate(-2%, 4%); }
+    90% { transform: translate(1%, -2%); }
+  }
+}
+@media (forced-colors: active) { .backdrop { display: none; } }

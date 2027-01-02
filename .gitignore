@@ -1,5 +1,4 @@
 node_modules/
-.cache/
 dist/
 .env
 .env.local
@@ -9,3 +8,19 @@ dist/
 .vscode/
 .idea
 TESTING_REPORT.md
+dist-ssr/
+.cache/
+.oil-ui/
+artifacts/
+playwright-report/
+test-results/
+.env.*
+!.env.example
+*.tsbuildinfo
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+*.swp
+Thumbs.db
