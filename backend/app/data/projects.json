@@ -1,0 +1,190 @@
+[
+  {
+    "id": "soundrift",
+    "name": "Soundrift",
+    "tier": "major",
+    "topics": [
+      "Full-stack web",
+      "Backend & APIs",
+      "Streaming"
+    ],
+    "description": "Soundrift caches audio for offline playback. Try the interactive demo to see how long music keeps playing when the network drops.",
+    "category": "Offline Music Player",
+    "repository": "https://github.com/Nishantnsut27/soundrift",
+    "technologies": [
+      "React",
+      "TypeScript",
+      "Zustand",
+      "Node.js",
+      "Express",
+      "MongoDB"
+    ],
+    "features": [
+      "Upcoming tracks are saved ahead of time by a service worker, which can also seek inside a saved song with no connection at all.",
+      "Reported by Nishant: More than 50 people have used it, for over 5,000 plays. Playback starts in under 2 seconds, and caching cut requests to the music provider by 30–40%.",
+      "Search for a song, queue it and save a supported track offline. The PWA uses browser Cache Storage on that device. Account playlists and favorites sync separately. JioSaavn is primary, Jamendo a fallback. Recovery retries are bounded.",
+      "Identical searches share one request — A cache only helps once a request has finished. Soundrift also shares requests that are still running, so identical searches made at the same moment wait on the same promise.",
+      "How offline seeking works — Audio elements ask for byte ranges, not whole files. The service worker answers those range requests from the cache, the way a media server would.",
+      "Walkthrough: https://www.nishantraj.me/projects/soundrift/",
+      "Live demo: https://www.soundrift.tech/"
+    ]
+  },
+  {
+    "id": "tracedesk",
+    "name": "TraceDesk",
+    "tier": "major",
+    "topics": [
+      "Applied AI & LLMs",
+      "Backend & APIs",
+      "Observability"
+    ],
+    "description": "Investigate Sentry errors and log files with TraceDesk. Follow a failed checkout across services and test a fix against the logs.",
+    "category": "AI Log Analysis",
+    "repository": "https://github.com/Nishantnsut27/TraceDesk",
+    "technologies": [
+      "Python",
+      "Starlette",
+      "LangGraph",
+      "PostgreSQL",
+      "React",
+      "TypeScript",
+      "Sentry OAuth"
+    ],
+    "features": [
+      "I built TraceDesk to investigate errors from Sentry or a raw log file. Each finding in the report links back to the log line I used to verify it.",
+      "By my own timing, investigating a failure takes 60–70% less time, and a finished report arrives in 3–5 minutes.",
+      "Import a Sentry snapshot or paste logs, select an incident, run an investigation and open a citation to inspect the original observation. PostgreSQL indexes evidence. Trace and span relationships connect services when present.",
+      "A claim without a log line is rejected — The agent has to cite saved observations by id, and a report that cites evidence it was never given fails validation. The cost is that some investigations end as “inconclusive”. I prefer that to a confident guess.",
+      "Timeouts and retry limits — I set timeouts and retry limits for model requests and capped the database connection pool. That limits how long a slow provider can hold up an investigation.",
+      "Walkthrough: https://www.nishantraj.me/projects/tracedesk/",
+      "Live demo: https://tracedesk.nishantraj.me/"
+    ]
+  },
+  {
+    "id": "llm-arena",
+    "name": "LLM Arena",
+    "tier": "major",
+    "topics": [
+      "Applied AI & LLMs",
+      "Full-stack web",
+      "Streaming"
+    ],
+    "description": "Compare responses from three language models, measure sequential and parallel response times, and vote for the clearest answer.",
+    "category": "AI Model Comparison",
+    "repository": "https://github.com/Nishantnsut27/LLM-arena",
+    "technologies": [
+      "Next.js",
+      "TypeScript",
+      "PostgreSQL",
+      "Prisma",
+      "Vercel AI SDK",
+      "Clerk"
+    ],
+    "features": [
+      "Each answer streams on its own, so a slow model never holds up a fast one, and a failed one can be retried without losing the rest. Votes feed a public leaderboard.",
+      "The repository has a benchmark you can run. With three simulated providers, the last answer arrives after 1,509 ms in series and 701 ms in parallel.",
+      "Pick two or three models, send one prompt, compare latency and token use, then vote on completed responses. Pairwise comparisons update Elo rankings. The sample is simulated.",
+      "See the benchmark https://github.com/Nishantnsut27/LLM-arena#verify-and-measure",
+      "The database refuses a second vote — Checking for duplicates in code leaves a gap between the check and the write. A unique constraint on the turn closes it, and the vote is saved inside a transaction.",
+      "Three streams, three separate states — I track text, timing and errors separately for each model. If one connection drops, you can retry that model while the other replies keep streaming.",
+      "Walkthrough: https://www.nishantraj.me/projects/llm-arena/",
+      "Live demo: https://llmarena.nishantraj.tech/"
+    ]
+  },
+  {
+    "id": "permission-aware-rag",
+    "name": "Permission-Aware RAG",
+    "tier": "major",
+    "topics": [
+      "Applied AI & LLMs",
+      "Backend & APIs",
+      "RAG & document search"
+    ],
+    "description": "See how role-based access changes which documents a retrieval-augmented generation (RAG) assistant can search and cite.",
+    "category": "Document Search",
+    "repository": "https://github.com/Nishantnsut27/PermissionAwareRAG",
+    "technologies": [
+      "Python",
+      "Qdrant",
+      "Jina embeddings",
+      "BM25",
+      "React",
+      "TypeScript"
+    ],
+    "features": [
+      "Filtering the final answer would still let the model see private documents. I check access before the search, again on the results and once more before sending passages to the model.",
+      "The sample corpus has 63 documents.",
+      "Try the same question with two demo personas and compare the cited sources. The 11 Nov 2026 snapshot combines 23 targeted cases across runs. Recall@5 was 88.04%, answer correctness 67.39%, 14 passed and 9 failed. These measure different things.",
+      "See the full evaluation https://github.com/Nishantnsut27/PermissionAwareRAG#readme",
+      "How the server checks access — Role, department, clearance and seller access all come from the signed-in session. A request can narrow its own scope and can never widen it.",
+      "Two searches, one ranking — Vector search understands paraphrases, and BM25 is better at exact names and codes. I merge both lists with reciprocal rank fusion, then rerank. It means keeping two indexes in step, which is most of the work.",
+      "Walkthrough: https://www.nishantraj.me/projects/permission-aware-rag/",
+      "Live demo: https://permissionawarerag.vercel.app/"
+    ]
+  },
+  {
+    "id": "smart-intruder",
+    "name": "Smart Intruder",
+    "tier": "additional",
+    "topics": [
+      "Embedded systems & IoT"
+    ],
+    "description": "Explore our ESP32-CAM motion detector. Try the kitchen simulation to see how a PIR sensor triggers a photo and a phone alert.",
+    "category": "ESP32-CAM Motion Alerts",
+    "repository": "https://github.com/Nishantnsut27/Smart-intruder-system",
+    "technologies": [
+      "Arduino C++",
+      "ESP32-CAM",
+      "HC-SR501 PIR sensor"
+    ],
+    "features": [
+      "A college team project on an ESP32-CAM. Motion raises an interrupt, the buzzer sounds for two seconds, the flash fires for 150 milliseconds, and the photo goes out over HTTPS.",
+      "The whole firmware is one Arduino sketch.",
+      "Smart Intruder Detection System is an embedded prototype. Trigger the PIR in the kitchen simulation. The hardware uses Wi-Fi to upload an image to a backend that alerts a mobile client. No measured detection accuracy.",
+      "Walkthrough: https://www.nishantraj.me/projects/smart-intruder/"
+    ]
+  },
+  {
+    "id": "nsut-genie",
+    "name": "NSUT Genie",
+    "tier": "additional",
+    "topics": [
+      "Full-stack web",
+      "Campus tools"
+    ],
+    "description": "A teammate and I built NSUT Genie so students at NSUT Delhi can check class schedules, exam updates, notices and a campus map.",
+    "category": "Campus Timetables and Notices",
+    "repository": "https://github.com/DishantSaini55/GENIEEE",
+    "technologies": [
+      "JavaScript",
+      "TypeScript",
+      "PostgreSQL"
+    ],
+    "features": [
+      "Explore campus resources and compare class schedules with notices. Team project. Individual module ownership and its connection to the hackathon award remain unconfirmed.",
+      "Walkthrough: https://www.nishantraj.me/projects/nsut-genie/",
+      "Live demo: https://nsut-genie.netlify.app/"
+    ]
+  },
+  {
+    "id": "muscle-torture",
+    "name": "Muscle Torture Fitness",
+    "tier": "additional",
+    "topics": [
+      "Frontend & UI"
+    ],
+    "description": "Compare membership plans, meet trainers and contact the gym on WhatsApp through this React and TypeScript website.",
+    "category": "Gym Website",
+    "repository": "https://github.com/Nishantnsut27/Gym-Website",
+    "technologies": [
+      "React",
+      "TypeScript",
+      "Tailwind CSS"
+    ],
+    "features": [
+      "Personal mobile-first frontend project. Browse trainers and plans, try the BMI calculator, then use EmailJS or a prefilled WhatsApp message. Includes Google Maps and Framer Motion.",
+      "Walkthrough: https://www.nishantraj.me/projects/muscle-torture/",
+      "Live demo: https://gym-website-ten-chi.vercel.app/"
+    ]
+  }
+]

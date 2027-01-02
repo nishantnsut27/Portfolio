@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useWidth } from '@/lib/hooks';
 import type { CSSProperties, KeyboardEvent, PointerEvent } from 'react';
 import json from '@/data/leetcode.json';
@@ -16,7 +16,7 @@ type Data = {
   days: number[];
 };
 
-const data: Data = json;
+const API = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/+$/, '');
 const PROFILE = 'https://leetcode.com/u/yourNishantRaj/';
 const DAY = 86_400_000;
 
@@ -34,7 +34,7 @@ const levels: { id: Level; label: string }[] = [
   { id: 'hard', label: 'Hard' },
 ];
 
-const Solved = () => (
+const Solved = ({data}: {data: Data}) => (
   <section className="lc-solved" aria-labelledby="lc-solved">
     <h4 id="lc-solved">Problems solved</h4>
     <p className="lc-total"><b>{num(data.solved.all.solved)}</b> of {num(data.solved.all.total)}</p>
@@ -57,36 +57,35 @@ const Solved = () => (
 );
 
 /* Contests */
-const contests = data.contests;
-const start = contests[0]?.time ?? 0;
-const span = (contests[contests.length - 1]?.time ?? 0) - start || 1;
-const ratings = contests.map((c) => c.rating);
-const low = Math.floor(Math.min(...ratings) / 50) * 50;
-const high = Math.ceil((Math.max(...ratings) + 1) / 50) * 50;
-const across = (seconds: number) => +(((seconds - start) / span) * 100).toFixed(2);
-const down = (rating: number) => +((1 - (rating - low) / (high - low)) * 100).toFixed(2);
-const points = contests.map((c) => ({ ...c, x: across(c.time), y: down(c.rating) }));
+const Contests = ({ contest, contests }: { contest: NonNullable<Data['contest']>; contests: Data['contests'] }) => {
+  const start = contests[0]?.time ?? 0;
+  const span = (contests[contests.length - 1]?.time ?? 0) - start || 1;
+  const ratings = contests.map((c) => c.rating);
+  const low = Math.floor(Math.min(...ratings) / 50) * 50;
+  const high = Math.ceil((Math.max(...ratings) + 1) / 50) * 50;
+  const across = (seconds: number) => +(((seconds - start) / span) * 100).toFixed(2);
+  const down = (rating: number) => +((1 - (rating - low) / (high - low)) * 100).toFixed(2);
+  const points = contests.map((c) => ({ ...c, x: across(c.time), y: down(c.rating) }));
 
-const curve = points.map((p) => p.x + ',' + p.y).join(' ');
-const lines: number[] = [];
-for (let r = Math.ceil(low / 100) * 100; r <= high; r += 100) lines.push(r);
+  const curve = points.map((p) => p.x + ',' + p.y).join(' ');
+  const lines: number[] = [];
+  for (let r = Math.ceil(low / 100) * 100; r <= high; r += 100) lines.push(r);
 
-const monthStarts: number[] = [];
-if (contests.length) {
-  const from = new Date(start * 1000);
-  for (let m = 1; ; m++) {
-    const at = Date.UTC(from.getUTCFullYear(), from.getUTCMonth() + m, 1) / 1000;
-    if (at > start + span) break;
-    monthStarts.push(at);
+  const monthStarts: number[] = [];
+  if (contests.length) {
+    const from = new Date(start * 1000);
+    for (let m = 1; ; m++) {
+      const at = Date.UTC(from.getUTCFullYear(), from.getUTCMonth() + m, 1) / 1000;
+      if (at > start + span) break;
+      monthStarts.push(at);
+    }
   }
-}
-const every = Math.ceil(monthStarts.length / 4);
-const ticks = monthStarts.filter((_, i) => i % every === 0);
+  const every = Math.ceil(monthStarts.length / 4);
+  const ticks = monthStarts.filter((_, i) => i % every === 0);
 
-const Contests = ({ contest }: { contest: NonNullable<Data['contest']> }) => {
   const [at, setAt] = useState<number | null>(null);
   const last = points.length - 1;
-  const point = points[at ?? last];
+  const point = points[at ?? last] ?? points[last];
 
   const track = (e: PointerEvent<HTMLDivElement>) => {
     const box = e.currentTarget.getBoundingClientRect();
@@ -189,31 +188,36 @@ const Contests = ({ contest }: { contest: NonNullable<Data['contest']> }) => {
 };
 
 
-const { days } = data;
-const submissions = days.reduce((sum, n) => sum + n, 0);
-const active = days.filter(Boolean).length;
-let longest = 0;
-let run = 0;
-for (const count of days) {
-  run = count ? run + 1 : 0;
-  longest = Math.max(longest, run);
+function calendar(data: Data) {
+  const { days } = data;
+  const submissions = days.reduce((sum, n) => sum + n, 0);
+  const active = days.filter(Boolean).length;
+  let longest = 0;
+  let run = 0;
+  for (const count of days) {
+    run = count ? run + 1 : 0;
+    longest = Math.max(longest, run);
+  }
+
+  const lastDay = Date.parse(data.updated);
+  const firstDay = lastDay - (days.length - 1) * DAY;
+  const isoDay = (index: number) => new Date(firstDay + index * DAY).toISOString().slice(0, 10);
+  const dayCount = (count: number) => num(count) + (count === 1 ? ' submission' : ' submissions');
+  const offset = new Date(firstDay).getUTCDay();
+  const weeks = Math.ceil((days.length + offset) / 7);
+  const scale = [0, 1, 3, 6, 10];
+  const activityDays = days.map((count, i) => ({
+    label: short(firstDay + i * DAY) + ' · ' + dayCount(count),
+    level: scale.filter(n => count >= n).length - 1,
+  }));
+
+  return {days, submissions, active, longest, firstDay, lastDay, offset, weeks, scale, activityDays, isoDay, dayCount};
 }
 
-const lastDay = Date.parse(data.updated);
-const firstDay = lastDay - (days.length - 1) * DAY;
-const isoDay = (index: number) => new Date(firstDay + index * DAY).toISOString().slice(0, 10);
-const dayCount = (count: number) => num(count) + (count === 1 ? ' submission' : ' submissions');
-const offset = new Date(firstDay).getUTCDay();
-const weeks = Math.ceil((days.length + offset) / 7);
-const scale = [0, 1, 3, 6, 10];
-const activityDays = days.map((count, i) => ({
-  label: short(firstDay + i * DAY) + ' · ' + dayCount(count),
-  level: scale.filter(n => count >= n).length - 1,
-}));
-
-const Heatmap = () => {
+const Heatmap = ({stats, updated}: {stats: ReturnType<typeof calendar>; updated: string}) => {
+  const {days, firstDay, offset, weeks, scale, activityDays, isoDay, dayCount} = stats;
   const [ref, width] = useWidth<HTMLDivElement>();
-  const [day, setDay] = useState(data.updated);
+  const [day, setDay] = useState(updated);
   const selected = (Date.parse(day) - firstDay) / DAY;
   const count = days[selected];
   const rows = width >= 860 ? 1 : width >= 460 ? 2 : 4;
@@ -265,14 +269,16 @@ const Heatmap = () => {
         );
       })}
       <div className="lc-lookup">
-        <label>Date <input type="date" min={isoDay(0)} max={data.updated} value={day} onChange={e => setDay(e.target.value)} /></label>
+        <label>Date <input type="date" min={isoDay(0)} max={updated} value={day} onChange={e => setDay(e.target.value)} /></label>
         <span role="status">{count === undefined ? 'Choose a date within the displayed year.' : dayCount(count)}</span>
       </div>
     </div>
   );
 };
 
-const Activity = () => {
+const Activity = ({data}: {data: Data}) => {
+  const stats = useMemo(() => calendar(data), [data]);
+  const {submissions, active, longest, firstDay, lastDay} = stats;
   const [visited, setVisited] = useState(false);
   return (
     <div id="activity" className="lc-activity">
@@ -286,23 +292,68 @@ const Activity = () => {
           <span className="lc-toggle"><span>View</span><span>Hide</span> activity heatmap</span>
           <span className="lc-period">{short(firstDay)} – {short(lastDay)}</span>
         </summary>
-        {visited && <Heatmap />}
+        {visited && <Heatmap key={data.updated} stats={stats} updated={data.updated} />}
       </details>
     </div>
   );
 };
 
-export const LeetCode = () => (
-  <section className="lc" aria-labelledby="lc-title">
-    <div className="lc-heading">
-      <h3 id="lc-title">LeetCode practice</h3>
-      <ActionLink href={PROFILE} tone="primary" external>View LeetCode profile</ActionLink>
-    </div>
-    <div className="lc-stats-grid">
-      <Solved />
-      {data.contest && <Contests contest={data.contest} />}
-    </div>
-    {days.length > 0 && <Activity />}
-    <p className="lc-foot">Updated {date(Date.parse(data.updated), { day: 'numeric', month: 'long', year: 'numeric' }, 'en-GB')}</p>
-  </section>
-);
+export const LeetCode = () => {
+  const [data, setData] = useState<Data>(json);
+  const [loading, setLoading] = useState(false);
+  const [notice, setNotice] = useState('');
+
+  async function refresh() {
+    if (!API) return;
+    setLoading(true);
+    setNotice('');
+    try {
+      const res = await fetch(API + '/api/leetcode', {cache: 'no-store', signal: AbortSignal.timeout(20000)});
+      if (!res.ok) throw new Error();
+      const {stats, stale} = await res.json();
+      if (!stats?.solved?.all || !stats.days?.length || !stats.contests?.length || stats.updated < json.updated) throw new Error();
+      setData(stats);
+      if (stale) setNotice('LeetCode unavailable. Showing saved stats.');
+    } catch {
+      setNotice('Couldn’t refresh. Showing saved stats.');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    if (!API || !window.IntersectionObserver) return;
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        observer.disconnect();
+        void refresh();
+      }
+    });
+    const section = document.getElementById('lc-title');
+    if (section) observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <section className="lc" aria-labelledby="lc-title">
+      <div className="lc-heading">
+        <h3 id="lc-title">LeetCode practice</h3>
+        <ActionLink href={PROFILE} tone="primary" external>View LeetCode profile</ActionLink>
+      </div>
+      <div className="lc-stats-grid">
+        <Solved data={data} />
+        {data.contest && <Contests contest={data.contest} contests={data.contests} />}
+      </div>
+      {data.days.length > 0 && <Activity data={data} />}
+      <div className="lc-foot"><span>Updated {date(Date.parse(data.updated), { day: 'numeric', month: 'long', year: 'numeric' }, 'en-GB')}</span>
+        {API && <button type="button" className="lc-refresh" title="Refresh LeetCode stats" aria-label="Refresh LeetCode stats"
+          aria-busy={loading} disabled={loading} onClick={() => void refresh()}>
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M21 4v6h-6M3 20v-6h6M20.5 10a8.7 8.7 0 0 0-15-3.8M3.5 14a8.7 8.7 0 0 0 15 3.8" />
+          </svg>
+        </button>}
+        <span role="status">{loading ? 'Checking LeetCode…' : notice}</span>
+      </div>
+    </section>
+  );
+};

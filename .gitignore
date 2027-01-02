@@ -14,3 +14,13 @@ dist-ssr/
 artifacts/
 playwright-report/
 test-results/
+.env.*
+!.env.example
+*.tsbuildinfo
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+*.swp
+Thumbs.db

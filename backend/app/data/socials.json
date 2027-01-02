@@ -1,0 +1,27 @@
+[
+  {
+    "id": "portfolio",
+    "platform": "Portfolio",
+    "url": "https://www.nishantraj.me/"
+  },
+  {
+    "id": "github",
+    "platform": "GitHub",
+    "url": "https://github.com/Nishantnsut27"
+  },
+  {
+    "id": "linkedin",
+    "platform": "LinkedIn",
+    "url": "https://www.linkedin.com/in/nishant-raj-nsut27/"
+  },
+  {
+    "id": "leetcode",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/u/yourNishantRaj/"
+  },
+  {
+    "id": "kaggle",
+    "platform": "Kaggle",
+    "url": "https://www.kaggle.com/nishant30488"
+  }
+]

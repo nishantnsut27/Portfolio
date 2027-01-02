@@ -1,4 +1,5 @@
 import { DelhiTime } from '@/components/DelhiTime';
+import { Assistant } from '@/components/chat/Assistant';
 import { Logo } from '@/components/Logo';
 import { Backdrop } from '@/components/Backdrop';
 import { Hero } from '@/components/sections/Hero';
@@ -40,6 +41,7 @@ const App = ({ project }: { project?: Project }) => {
         )}
         <Contact />
       </main>
+      <Assistant />
     </div>
   );
 };

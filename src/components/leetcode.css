@@ -99,3 +99,15 @@
   .lc-levels dd > span:last-child { font-size: 15px; }
   .lc-stats dl { gap: 8px 16px; }
 }
+
+.lc-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
+.lc-refresh {
+  display: inline-grid; place-items: center; width: 40px; height: 40px; color: var(--ink);
+  border: 0; border-radius: 50%; background: transparent; cursor: pointer;
+}
+.lc-refresh:hover, .lc-refresh:focus-visible { background: var(--lc-rule); }
+.lc-refresh:disabled { cursor: wait; }
+@media (prefers-reduced-motion: no-preference) {
+  .lc-refresh:disabled svg { animation: lc-spin 1s linear infinite; }
+}
+@keyframes lc-spin { to { transform: rotate(360deg); } }
