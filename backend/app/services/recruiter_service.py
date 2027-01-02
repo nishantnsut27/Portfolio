@@ -32,6 +32,10 @@ from app.services.prompt_builder import PromptBuilder
 logger = logging.getLogger(__name__)
 
 
+class CandidateLoaderLike(Protocol):
+    """Minimal loader contract: expose the merged candidate profile."""
+
+    def get_candidate(self) -> CandidateProfile: ...
 
 
 class RecruiterService:
@@ -242,10 +246,3 @@ def _truncation_note(extraction: DocumentExtraction) -> str:
             "the rest was not included."
         )
     return ""
-
-
-# Minimal loader contract: expose the merged candidate profile.
-class CandidateLoaderLike(Protocol):
-    """Minimal loader contract: expose the merged candidate profile."""
-
-    def get_candidate(self) -> CandidateProfile: ...
