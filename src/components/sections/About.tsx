@@ -1,13 +1,12 @@
 import { useRef } from 'react';
 import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from 'framer-motion';
-import { ArrowUpRight } from 'lucide-react';
 import { Reveal } from '@/components/common/Reveal';
 import { SectionHeading } from '@/components/common/SectionHeading';
 const words = 'I like understanding how things work. Then making them work better.'.split(' ');
 const StatementWord = ({ word, index, progress }: { word: string; index: number; progress: MotionValue<number> }) => {
-  const color = useTransform(progress, [index / words.length, (index + 1) / words.length], ['#87918a', '#f2f1eb']);
+  const color = useTransform(progress, [index / words.length, (index + 1) / words.length], ['#aebacf', '#f8f9fc']);
   const reduced = useReducedMotion();
-  return <motion.span style={{ color: reduced ? '#f2f1eb' : color }}>{word}{' '}</motion.span>;
+  return <motion.span style={{ color: reduced ? '#f8f9fc' : color }}>{word}{' '}</motion.span>;
 };
 export const About = () => {
   const statement = useRef<HTMLParagraphElement>(null);
@@ -15,7 +14,7 @@ export const About = () => {
   return (
     <section id="about" className="about dark-section section">
       <div className="shell">
-        <SectionHeading title="The person behind the builds" number="02" />
+        <SectionHeading title="Away from the keyboard" number="02" />
         <p ref={statement} className="about-statement">{words.map((word, index) => <StatementWord key={index} word={word} index={index} progress={scrollYProgress} />)}</p>
         <div className="about-grid">
           <Reveal kind="image" className="portrait-frame">
@@ -33,7 +32,7 @@ export const About = () => {
               <div><dt className="mono">CURRENT CHAPTER</dt><dd>B.Tech · NSUT · Class of 2027</dd></div>
               <div><dt className="mono">LOOKING FOR</dt><dd>Internships & freelance projects</dd></div>
             </dl>
-            <a className="text-link" href="#contact">Have something in mind? <ArrowUpRight size={18} /></a>
+            <a className="text-link" href="#contact">Have something in mind? </a>
           </Reveal>
         </div>
       </div>

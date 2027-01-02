@@ -5,7 +5,7 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const LEETCODE_USER = "nishantnsut27";
+const LEETCODE_USER = "yournishantraj";
 const STATS_JSON_PATH = path.join(__dirname, 'stats.json');
 
 async function fetchLeetCode() {
@@ -13,22 +13,29 @@ async function fetchLeetCode() {
   query getUserProfile($username: String!) {
       allQuestionsCount { difficulty count }
       matchedUser(username: $username) {
+          username
           submitStats { acSubmissionNum { difficulty count } }
           profile { ranking }
           badges { id name icon }
           userCalendar { submissionCalendar }
       }
       userContestRanking(username: $username) { rating topPercentage }
-      userContestRankingHistory(username: $username) { rating contest { startTime } }
+      userContestRankingHistory(username: $username) { attended rating contest { startTime } }
   }
   `;
   try {
     const res = await fetch("https://leetcode.com/graphql", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ query, variables: { username: LEETCODE_USER } })
+      body: JSON.stringify({ query, variables: { username: LEETCODE_USER } }),
+      signal: AbortSignal.timeout(30000)
     });
+    if (!res.ok) throw new Error(`LeetCode request failed: HTTP ${res.status}`);
     const json = await res.json();
+    if (json.errors?.length || !json.data?.matchedUser) {
+      throw new Error(`LeetCode returned no valid profile for ${LEETCODE_USER}`);
+    }
+    json.data.userContestRankingHistory = (json.data.userContestRankingHistory || []).filter(item => item.attended);
     return json.data;
   } catch (err) {
     console.error(err);

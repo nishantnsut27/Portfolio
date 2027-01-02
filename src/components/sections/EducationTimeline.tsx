@@ -1,4 +1,3 @@
-import { ArrowUpRight } from 'lucide-react';
 import { educationHistory } from '@/data/content';
 import { Reveal } from '@/components/common/Reveal';
 import { SectionHeading } from '@/components/common/SectionHeading';
@@ -13,7 +12,6 @@ export const EducationTimeline = () => (
           <p>{index === 0 ? 'Exploring the intersection of embedded systems, intelligent software and modern web development.' : 'Classes 6–12 in a residential learning environment that shaped my curiosity, adaptability and teamwork.'}</p>
           <span className="mono education-location">{item.location}</span>
         </div>
-        <ArrowUpRight size={28} strokeWidth={1.3} aria-hidden="true" />
       </Reveal>)}
     </div>
   </section>

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowUpRight, Menu, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 const links = [
   { href: '#projects', label: 'Work' }, { href: '#about', label: 'About' },
   { href: '#skills', label: 'Toolkit' }, { href: '#analytics', label: 'Practice' },
@@ -32,14 +32,14 @@ export const Navigation = () => {
     <header className="site-header">
       <div className="shell header-inner">
         <a className="brand" href="#home" aria-label="Nishant Raj, home" onClick={() => setOpen(false)}>
-          <span className="brand-mark" aria-hidden="true">n<span>/</span>r<span>.</span></span>
-          <span className="brand-caption mono">ENGINEERING<br />& EXPLORATION</span>
+          <span className="brand-mark" aria-hidden="true">nr<span>.</span></span>
+          <span className="brand-caption mono">NISHANT RAJ<br />DEVELOPER & ENGINEER</span>
         </a>
         <nav className="desktop-nav" aria-label="Main navigation">
           {links.map(link => <a key={link.href} href={link.href} aria-current={active === link.href ? 'location' : undefined}>
             {link.label}<span className="nav-dot" /></a>)}
         </nav>
-        <a href="#contact" className="header-contact">Let’s talk <ArrowUpRight size={16} /></a>
+        <a href="#contact" className="header-contact" onClick={() => setOpen(false)}>Get in touch</a>
         <button ref={menuButton} className="menu-button" aria-expanded={open} aria-controls="mobile-navigation"
           aria-label={open ? 'Close navigation' : 'Open navigation'} onClick={() => setOpen(!open)}>
           {open ? <X size={23} /> : <Menu size={23} />}
@@ -50,7 +50,7 @@ export const Navigation = () => {
           initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.18 }}>
           {[...links, { href: '#education', label: 'Education' }, { href: '#contact', label: 'Contact' }].map((link, i) => (
             <a key={link.href} href={link.href} onClick={() => setOpen(false)}>
-              <span className="mono">0{i + 1}</span>{link.label}<ArrowUpRight size={20} />
+              <span className="mono">0{i + 1}</span>{link.label}
             </a>
           ))}
         </motion.nav>}
